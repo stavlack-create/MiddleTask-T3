@@ -36,13 +36,15 @@ function chaptersFor(path) {
   return path === 'refresh' ? CHAPTERS_REFRESH : path === 'new' ? CHAPTERS_NEW : [];
 }
 
-/* Refresh path – the focused example (Ronit, one case that needs action soon) */
+/* Refresh path – the focused example (Ronit, one case that needs action soon).
+   Experienced agents: four plausible options, only one has the right action AND time. */
 const REFRESH_EXAMPLE = {
   scormId: 'Q14_RefreshExample_RonitTask',
   options: [
-    { id: 'wait', text: 'לחכות לטכנאי ב-16:00' },
-    { id: 'ok', text: 'לשבץ טכנאי עד 15:30' },
-    { id: 'tomorrow', text: 'לחזור לרונית מחר בבוקר' }
+    { id: 'confirm', text: 'להתקשר לרונית ולוודא שהיא בבית ב-16:00', why: 'חשוב לעדכן אותה, אבל בלי טכנאי משובץ אין ביקור. הצעד הדחוף הוא השיבוץ.' },
+    { id: 'ok', text: 'לשבץ טכנאי עד 15:30 ולעדכן את רונית', why: '' },
+    { id: 'late', text: 'לשבץ טכנאי עד 16:00', why: 'ב-16:00 הטכנאי כבר צריך להיות אצלה. משבצים עד 15:30 כדי שיספיק להגיע.' },
+    { id: 'later', text: 'להעביר כ"פתוח" ולטפל אחרי שאר הפניות', why: 'ביקור בעוד שעה בלי טכנאי היא פנייה דחופה. היא עוברת ראשונה.' }
   ],
   answer: 'ok'
 };
@@ -314,7 +316,7 @@ const SCORM_INTERACTIONS_NEW = [
 ].map(toInteraction);
 /* Refresh: the focused example + the form, where "עד מתי" for Ronit is a choice of three times */
 const SCORM_INTERACTIONS_REFRESH = [
-  { id: REFRESH_EXAMPLE.scormId, pattern: 'לשבץ טכנאי עד 15:30' },
+  { id: REFRESH_EXAMPLE.scormId, pattern: 'לשבץ טכנאי עד 15:30 ולעדכן את רונית' },
   { id: SCORM_HANDOVER_IDS.urgentCustomer, pattern: 'רונית אברהם' },
   { id: SCORM_HANDOVER_IDS.urgentDeadlineChoice, pattern: '15:30' },
   { id: SCORM_HANDOVER_IDS.openCustomer, pattern: 'משה כהן' },

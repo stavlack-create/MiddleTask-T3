@@ -41,8 +41,11 @@ const Progress = (function () {
      Before the choice the list is empty; learners from stage 2 (no path saved) continue as "new". */
   const savedDone = read(KEY, []);
   let intro = Boolean(read(KEY_INTRO, false)) || savedDone.length > 0;
-  let path = EDITOR ? 'all' : (Scorm.path || (intro ? 'new' : null));
-  let CHAPTERS = EDITOR ? CHAPTERS_ALL : chaptersFor(path);
+  /* Editor mode shows ONE path at a time (switch in the editor bar), never both mixed */
+  let editorPath = 'new';
+  try { editorPath = localStorage.getItem('kishurim-editor-path') === 'refresh' ? 'refresh' : 'new'; } catch (e) { /* storage blocked */ }
+  let path = EDITOR ? editorPath : (Scorm.path || (intro ? 'new' : null));
+  let CHAPTERS = chaptersFor(path);
   let ids = CHAPTERS.map((c) => c.id);
   const ALL_IDS = CHAPTERS_ALL.map((c) => c.id);
   const done = new Set(savedDone.filter((id) => ids.includes(id)));
@@ -53,7 +56,7 @@ const Progress = (function () {
     const i = ids.findIndex((id) => !done.has(id));
     return i === -1 ? ids.length - 1 : i;
   };
-  const canOpen = (id) => EDITOR || (ids.includes(id) && ids.indexOf(id) <= openUntil());
+  const canOpen = (id) => ids.includes(id) && (EDITOR || ids.indexOf(id) <= openUntil());
   const allDone = () => EDITOR || (ids.length > 0 && done.size === ids.length);
   const nextOpenId = () => (allDone() ? 'finale' : ids[openUntil()]);
 

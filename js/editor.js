@@ -1,6 +1,7 @@
 /* ==========================================================
    editor.js – editor mode (open the page with #editor).
-   • All screens are open, no locks, nothing saved.
+   • All screens of ONE path are open (switch: מסלול חדשים /
+     מסלול ריענון), no locks, nothing saved.
    • A toolbar: jump to any screen, turn text editing on/off,
      copy a list of every text you changed (old → new),
      undo all edits, leave editor mode.
@@ -12,7 +13,7 @@
   if (!Progress.editor) return;
   document.body.classList.add('is-editor');
 
-  const SCREENS = [{ id: 'top', label: 'מסך פתיחה' }, ...CHAPTERS_ALL.map((c, i) => ({ id: c.id, label: `${i + 1}. ${c.label}` })), { id: 'finale', label: 'סיום' }];
+  const SCREENS = [{ id: 'top', label: 'מסך פתיחה' }, ...chaptersFor(Progress.path).map((c, i) => ({ id: c.id, label: `${i + 1}. ${c.label}` })), { id: 'finale', label: 'סיום' }];
   const EDITABLE = [
     '.hero-title', '.hero-lead', '.bubble p', '.ch-title', '.ch-lead', '.sub-title', '.say-bubble', '.life-head p',
     '.moral-main', '.moral-sub', '.flow-name', '.flow-def', '.today li', '.sheet-title', '.sheet-block legend', '.form-label',
@@ -25,6 +26,10 @@
   bar.setAttribute('aria-label', 'סרגל עורך');
   bar.innerHTML = `
     <span class="eb-tag">מצב עורך</span>
+    <span class="eb-paths" role="group" aria-label="מסלול שמוצג">
+      <button type="button" class="eb-btn" data-epath="new" aria-pressed="${Progress.path === 'new'}">מסלול חדשים</button>
+      <button type="button" class="eb-btn" data-epath="refresh" aria-pressed="${Progress.path === 'refresh'}">מסלול ריענון</button>
+    </span>
     <button type="button" class="eb-btn" id="ebOverview">כל המסכים</button>
     <label class="visually-hidden" for="ebJump">קפיצה למסך</label>
     <select id="ebJump" class="eb-select">${SCREENS.map((s) => `<option value="${s.id}">${s.label}</option>`).join('')}</select>
@@ -33,6 +38,14 @@
     <button type="button" class="eb-btn eb-btn--ghost" id="ebUndo" disabled>ביטול כל השינויים</button>
     <button type="button" class="eb-btn eb-btn--ghost" id="ebExit">יציאה</button>`;
   document.body.appendChild(bar);
+
+  // Switch the path shown in editor mode (each path has its own chapters)
+  bar.querySelectorAll('[data-epath]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.epath === Progress.path) return;
+    try { localStorage.setItem('kishurim-editor-path', b.dataset.epath); } catch (e) { /* storage blocked */ }
+    window.scrollTo(0, 0);
+    window.location.reload();
+  }));
 
   const jump = bar.querySelector('#ebJump');
   const editBtn = bar.querySelector('#ebEdit');

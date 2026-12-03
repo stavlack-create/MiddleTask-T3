@@ -5,10 +5,12 @@
    soon").
 
    1. summary – three flip cards (state, five M's, what comes
-      first). Each card flips on click and its back builds up.
-      The next card to open is marked. Completion: all three open.
-   2. example – Ronit's case. The record builds up with an empty
-      "משימה"; the learner picks the task for Avi. The first
+      first). Each card flips on click and its back (with a small
+      title) builds up. The next card to open is marked. When all
+      three are open a "next" button appears; it completes the chapter.
+   2. example – Ronit's case on a time line (09:10 → now 15:00 →
+      ? → 16:00 visit). The learner picks what Avi must do and by
+      when (four plausible options); the right one fills the gap. The first
       answer is reported (graded). Completion: the right task.
    ========================================================== */
 (function initSummary() {
@@ -33,8 +35,19 @@
     front.tabIndex = -1;
     const { open, next } = sync();
     if (next) next.querySelector('.flip-front').focus({ preventScroll: true });
-    if (open === flips.length) Progress.complete('summary');
+    // All three are open: the learner moves on when ready (no automatic jump)
+    if (open === flips.length && !Progress.isDone('summary')) {
+      nextBox.hidden = false;
+      setTimeout(() => nextBtn.focus({ preventScroll: true }), 1600);
+    }
   }
+
+  const nextBox = document.getElementById('sumNext');
+  const nextBtn = document.getElementById('sumNextBtn');
+  nextBtn.addEventListener('click', () => {
+    nextBox.hidden = true;
+    Progress.complete('summary');
+  });
 
   flips.forEach((f) => f.querySelector('.flip-front').addEventListener('click', () => openFlip(f)));
 
@@ -50,10 +63,6 @@
   const task = document.getElementById('exTask');
   const badge = document.getElementById('exBadge');
   const feedback = document.getElementById('exFeedback');
-  const WHY = {
-    wait: 'הביקור ב-16:00 ועוד אין טכנאי. אם מחכים, אף אחד לא יגיע.',
-    tomorrow: 'רונית מחכה היום. מחר זה כבר מאוחר מדי.'
-  };
 
   box.innerHTML = REFRESH_EXAMPLE.options.map((o) => `<button type="button" class="ex-opt" data-id="${o.id}">${o.text}</button>`).join('');
 
@@ -63,7 +72,6 @@
     section.classList.add('is-solved');
     if (!animate) section.classList.add('no-anim');
     badge.hidden = false;
-    section.querySelector('.ex-due-label').textContent = 'לשבץ עד';
     box.querySelectorAll('.ex-opt').forEach((b) => { b.disabled = true; b.classList.remove('is-wrong'); b.classList.toggle('is-right', b.dataset.id === right.id); });
   }
 
@@ -75,17 +83,17 @@
     Scorm.recordAnswer(REFRESH_EXAMPLE.scormId, opt.text, correct); // first answer only
     if (correct) {
       solve(true);
-      showFeedback(feedback, 'correct', 'משימה עם שעה היא מה שהופך את הפנייה לדחופה.');
+      showFeedback(feedback, 'correct', 'פעולה אחת, עם שעה, ועם מרווח עד הביקור. ככה אבי יודע במה להתחיל.');
       Progress.complete('example');
     } else {
       btn.classList.remove('is-wrong');
       void btn.offsetWidth;
       btn.classList.add('is-wrong');
-      showFeedback(feedback, 'wrong', WHY[opt.id]);
+      showFeedback(feedback, 'wrong', opt.why);
     }
   });
 
-  // The time line fills when the chapter comes into view
+  // The time line builds up when the chapter comes into view
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => { if (en.isIntersecting) { section.classList.add('is-play'); io.disconnect(); } });

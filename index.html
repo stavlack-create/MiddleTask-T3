@@ -170,6 +170,7 @@
             <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
           </button>
           <div class="flip-back" id="flipBack0">
+            <p class="flip-cap">שלושה מצבים לכל פנייה</p>
             <p class="fb-row"><span class="fb-light fb-light--red" aria-hidden="true"></span><b>דחוף</b> עכשיו</p>
             <p class="fb-row"><span class="fb-light fb-light--yellow" aria-hidden="true"></span><b>פתוח</b> אפשר לחכות</p>
             <p class="fb-row"><span class="fb-light fb-light--green" aria-hidden="true"></span><b>הסתיים</b> לא מעבירים</p>
@@ -182,6 +183,7 @@
             <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
           </button>
           <div class="flip-back flip-back--chips" id="flipBack1">
+            <p class="flip-cap">מה כל רשומה צריכה</p>
             <span class="m-chip">מי</span><span class="m-chip">מה</span><span class="m-chip">מצב</span><span class="m-chip">מתי</span><span class="m-chip m-chip--key">משימה + שעה</span>
           </div>
         </div>
@@ -192,11 +194,15 @@
             <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
           </button>
           <div class="flip-back" id="flipBack2">
+            <p class="flip-cap">הסדר בדף ההעברה</p>
             <p class="order-row order-row--red"><b>1</b> דחוף</p>
             <p class="order-row order-row--yellow"><b>2</b> פתוח</p>
             <p class="order-row order-row--done">הסתיים</p>
           </div>
         </div>
+      </div>
+      <div class="sum-next" id="sumNext" hidden>
+        <button type="button" class="btn btn-main btn-lg" id="sumNextBtn">לדוגמה מהיום <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
       <div class="ch-done" hidden></div>
     </div>
@@ -211,27 +217,21 @@
         <div class="ex-side">
           <div class="say-row ex-say">
             <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
-            <p class="say-bubble" id="exAsk">המשמרת שלי נגמרת.<br><b>מה אבי צריך לעשות עם רונית?</b></p>
+            <p class="say-bubble" id="exAsk">עכשיו 15:00, והמשמרת שלי נגמרת. לרונית אברהם מתואם ביקור טכנאי היום ב-16:00, ועד עכשיו לא שובץ אליה טכנאי.<br><b>מה אבי צריך לעשות, ועד מתי?</b></p>
           </div>
-          <div class="ex-time" id="exTime">
-            <div class="ex-track" aria-hidden="true"><span class="ex-fill"></span><span class="ex-dot ex-dot--now"></span><span class="ex-dot ex-dot--due"></span><span class="ex-dot ex-dot--visit"></span></div>
-            <ol class="ex-ticks">
-              <li><b>15:00</b><span>עכשיו</span></li>
-              <li class="ex-due"><b>15:30</b><span class="ex-due-label"></span></li>
-              <li><b>16:00</b><span>ביקור</span></li>
-            </ol>
-          </div>
-        </div>
-        <div class="ex-card">
-          <div class="ex-card-head"><b>רונית אברהם</b><span class="ex-badge" id="exBadge" hidden><span class="dot dot--red" aria-hidden="true"></span>דחוף</span></div>
-          <dl class="ex-rec">
-            <dt>מה</dt><dd>אין אינטרנט וטלפון</dd>
-            <dt>מצב</dt><dd>טכנאי עוד לא שובץ</dd>
-            <dt>מתי</dt><dd>ביקור ב-16:00</dd>
-            <dt class="ex-task-key">משימה</dt><dd class="ex-task" id="exTask">?</dd>
-          </dl>
           <div class="ex-opts" id="exOpts" role="group" aria-labelledby="exAsk"></div>
           <div id="exFeedback" aria-live="polite"></div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-card-head"><b>רונית אברהם</b><span class="ex-sub">אין אינטרנט וטלפון בבית</span><span class="ex-badge" id="exBadge" hidden><span class="dot dot--red" aria-hidden="true"></span>דחוף</span></div>
+          <ol class="tl" aria-label="ציר הזמן של הפנייה">
+            <li class="tl-row tl-row--past"><span class="tl-time">09:10</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text">הפנייה נפתחה ונקבע ביקור</span></li>
+            <li class="tl-row tl-row--now"><span class="tl-time">15:00</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text"><span class="tl-now">עכשיו</span>נועה מעבירה את המשמרת לאבי</span></li>
+            <li class="tl-row tl-row--task"><span class="tl-time">15:30</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text" id="exTask">?</span></li>
+            <li class="tl-row tl-row--visit"><span class="tl-time">16:00</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text">הטכנאי אמור להגיע לרונית</span></li>
+          </ol>
+          <p class="tl-gap"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> נשארה שעה עד הביקור, ואין עדיין טכנאי</p>
         </div>
       </div>
       <div class="ch-done" hidden></div>
