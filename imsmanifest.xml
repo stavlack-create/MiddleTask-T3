@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest identifier="kishurimShiftHandoverSCORM12" version="1.0"
+  xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
+  xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="
+    http://www.imsproject.org/xsd/imscp_rootv1p1p2 imscp_rootv1p1p2.xsd
+    http://www.adlnet.org/xsd/adlcp_rootv1p2 adlcp_rootv1p2.xsd">
+
+  <!-- General course information -->
+  <metadata>
+    <schema>ADL SCORM</schema>
+    <schemaversion>1.2</schemaversion>
+  </metadata>
+
+  <!-- Course structure: one SCO -->
+  <organizations default="org1">
+    <organization identifier="org1">
+      <title>מעבירים משמרת ושומרים על הרצף</title>
+      <item identifier="item1" identifierref="resource1" isvisible="true">
+        <title>לומדת העברת משמרת – מוקד קישורים</title>
+      </item>
+    </organization>
+  </organizations>
+
+  <!-- Resources: every file in the package -->
+  <resources>
+    <resource identifier="resource1"
+              type="webcontent"
+              adlcp:scormType="sco"
+              href="index.html">
+      <file href="index.html"/>
+      <file href="assets/img/devices.jpg"/>
+      <file href="assets/img/hero.jpg"/>
+      <file href="assets/img/noa.jpg"/>
+      <file href="assets/img/story.jpg"/>
+      <file href="assets/logo-dark.svg"/>
+      <file href="assets/logo-mark.svg"/>
+      <file href="assets/logo.svg"/>
+      <file href="css/bootstrap-lite.css"/>
+      <file href="css/style.css"/>
+      <file href="js/SCORM_API_wrapper.js"/>
+      <file href="js/data.js"/>
+      <file href="js/editor.js"/>
+      <file href="js/handover.js"/>
+      <file href="js/hero.js"/>
+      <file href="js/progress.js"/>
+      <file href="js/record.js"/>
+      <file href="js/scorm.js"/>
+      <file href="js/sort.js"/>
+      <file href="js/states.js"/>
+      <file href="js/story.js"/>
+      <file href="js/submit.js"/>
+      <file href="js/utils.js"/>
+    </resource>
+  </resources>
+
+</manifest>
