@@ -12,7 +12,7 @@
   if (!Progress.editor) return;
   document.body.classList.add('is-editor');
 
-  const SCREENS = [{ id: 'top', label: 'מסך פתיחה' }, ...CHAPTERS.map((c, i) => ({ id: c.id, label: `${i + 1}. ${c.label}` })), { id: 'finale', label: 'סיום' }];
+  const SCREENS = [{ id: 'top', label: 'מסך פתיחה' }, ...CHAPTERS_ALL.map((c, i) => ({ id: c.id, label: `${i + 1}. ${c.label}` })), { id: 'finale', label: 'סיום' }];
   const EDITABLE = [
     '.hero-title', '.hero-lead', '.bubble p', '.ch-title', '.ch-lead', '.sub-title', '.say-bubble', '.life-head p',
     '.moral-main', '.moral-sub', '.flow-name', '.flow-def', '.today li', '.sheet-title', '.sheet-block legend', '.form-label',

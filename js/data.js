@@ -10,14 +10,52 @@ const STATES = {
   done: { label: 'הסתיים', light: 'green', key: '3', tag: 'RESOLVED' }
 };
 
-/* Learning chapters – used by the progress bar and navigation */
-const CHAPTERS = [
+/* Learning paths (client request, stage 3): the learner picks one right after Noa's greeting.
+   label = what is reported to the LMS (first interaction) */
+const PATHS = {
+  new: { label: 'למידה ראשונה' },
+  refresh: { label: 'ריענון' }
+};
+
+/* Chapters of each path – used by the progress bar and navigation */
+const CHAPTERS_NEW = [
   { id: 'story', num: '01', label: 'פתיחה', hint: 'צפו ביומן המשמרת עד הסוף.' },
   { id: 'states', num: '02', label: 'מצבי הפניות', hint: 'הזיזו את השעון של הפנייה עד סוף היום.' },
   { id: 'record', num: '03', label: 'חמשת הממים', hint: 'השלימו את הרשומה (5/5) ומצאו את המ\' החסר בשלוש הרשומות.' },
   { id: 'practice', num: '04', label: 'מיון פניות', hint: 'מיינו את כל שש הפניות למקום הנכון.' },
   { id: 'handover', num: '05', label: 'טופס העברה', hint: 'מלאו דף העברה שעובר את הבדיקה.' }
 ];
+const CHAPTERS_REFRESH = [
+  { id: 'summary', num: '01', label: 'עקרונות חשובים', hint: 'פתחו את שלושת הכרטיסים.' },
+  { id: 'example', num: '02', label: 'דוגמה', hint: 'בחרו מה אבי צריך לעשות עם רונית.' },
+  { id: 'handover', num: '03', label: 'טופס העברה', hint: 'מלאו דף העברה שעובר את הבדיקה.' }
+];
+/* Editor / overview mode shows every screen of both paths */
+const CHAPTERS_ALL = [CHAPTERS_REFRESH[0], CHAPTERS_REFRESH[1], ...CHAPTERS_NEW];
+function chaptersFor(path) {
+  return path === 'refresh' ? CHAPTERS_REFRESH : path === 'new' ? CHAPTERS_NEW : [];
+}
+
+/* Refresh path – the focused example (Ronit, one case that needs action soon) */
+const REFRESH_EXAMPLE = {
+  scormId: 'Q14_RefreshExample_RonitTask',
+  options: [
+    { id: 'wait', text: 'לחכות לטכנאי ב-16:00' },
+    { id: 'ok', text: 'לשבץ טכנאי עד 15:30' },
+    { id: 'tomorrow', text: 'לחזור לרונית מחר בבוקר' }
+  ],
+  answer: 'ok'
+};
+
+/* Handover form – the free-text descriptions (stage 3).
+   255 = the SCORM 1.2 limit of cmi.interactions.n.student_response.
+   The counter shows how many characters will really be saved. */
+const NOTE_LIMIT = 255;
+const NOTE_NEAR = 30;
+/* The saved form of a description: every line break becomes " / ", extra spaces go away */
+function noteText(raw) {
+  return String(raw ?? '').replace(/\r\n?/g, '\n').split('\n').map((l) => l.replace(/[ \t\u00A0]+/g, ' ').trim()).filter(Boolean).join(' / ');
+}
 
 /* Chapter 1 – the four key moments (kept from the original story) */
 const STORY_STEPS = [
@@ -253,14 +291,35 @@ function mLabel(word) {
 const SCORM_HANDOVER_IDS = {
   urgentCustomer: 'Q10_HandoverForm_UrgentCustomer',
   urgentDeadline: 'Q11_HandoverForm_UrgentDeadline',
+  urgentDeadlineChoice: 'Q11_HandoverForm_UrgentDeadlineChoice',
   openCustomer: 'Q12_HandoverForm_OpenCustomer',
   openDeadline: 'Q13_HandoverForm_OpenDeadline'
 };
-const SCORM_INTERACTIONS = [
+/* Not graded – reported for the client to read (stage 3) */
+const SCORM_PATH_ID = 'Q00_LearningPath';
+const SCORM_NOTE_IDS = {
+  urgent: 'N1_HandoverForm_UrgentNote',
+  open: 'N2_HandoverForm_OpenNote'
+};
+
+const toInteraction = (q) => ({ ...q, type: 'fill-in', weighting: 1 });
+/* New employees: the 13 questions of stage 2 (Q11 = free text "עד מתי") */
+const SCORM_INTERACTIONS_NEW = [
   ...MISSING_M_DRILL.map((d) => ({ id: d.scormId, pattern: mLabel(d.answer) })),
   ...SORT_CARDS.map((c) => ({ id: c.scormId, pattern: STATES[c.answer].label })),
   { id: SCORM_HANDOVER_IDS.urgentCustomer, pattern: 'רונית אברהם' },
-  { id: SCORM_HANDOVER_IDS.urgentDeadline, pattern: 'לשבץ טכנאי עד 15:30' },
+  { id: SCORM_HANDOVER_IDS.urgentDeadline, pattern: 'עד 15:30' },
   { id: SCORM_HANDOVER_IDS.openCustomer, pattern: 'משה כהן' },
-  { id: SCORM_HANDOVER_IDS.openDeadline, pattern: 'לחזור אליו עד 18:00' }
-].map((q) => ({ ...q, type: 'fill-in', weighting: 1 }));
+  { id: SCORM_HANDOVER_IDS.openDeadline, pattern: 'עד 18:00' }
+].map(toInteraction);
+/* Refresh: the focused example + the form, where "עד מתי" for Ronit is a choice of three times */
+const SCORM_INTERACTIONS_REFRESH = [
+  { id: REFRESH_EXAMPLE.scormId, pattern: 'לשבץ טכנאי עד 15:30' },
+  { id: SCORM_HANDOVER_IDS.urgentCustomer, pattern: 'רונית אברהם' },
+  { id: SCORM_HANDOVER_IDS.urgentDeadlineChoice, pattern: '15:30' },
+  { id: SCORM_HANDOVER_IDS.openCustomer, pattern: 'משה כהן' },
+  { id: SCORM_HANDOVER_IDS.openDeadline, pattern: 'עד 18:00' }
+].map(toInteraction);
+function scormInteractionsFor(path) {
+  return path === 'refresh' ? SCORM_INTERACTIONS_REFRESH : SCORM_INTERACTIONS_NEW;
+}

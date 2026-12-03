@@ -17,7 +17,7 @@
   <!-- Google Font: Rubik (OFL license) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Rubik:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Heebo:wght@300;900&family=Rubik:wght@400;500;600;700;800;900&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
   <script>try { if (localStorage.getItem('kishurim-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
@@ -102,38 +102,49 @@
   <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="מצב כהה"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
 </header>
 
-<!-- ===== HERO: answering the first call opens the learning ===== -->
-<section class="hero" id="top" aria-labelledby="hero-title">
+<!-- ===== HERO: Noa greets, the learner picks a path, then answers the call ===== -->
+<section class="hero hero--v3" id="top" aria-labelledby="hero-title">
+  <div class="hero-space" aria-hidden="true">
+    <span class="hb hb--1"></span><span class="hb hb--2"></span><span class="hb hb--3"></span><span class="hb hb--4"></span><span class="hb hb--5"></span>
+    <span class="hb hb--6"></span><span class="hb hb--7"></span><span class="hb hb--8"></span><span class="hb hb--9"></span><span class="hb hb--10"></span>
+  </div>
   <p class="lms-notice" id="lmsNotice" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> <span class="lms-notice-text"></span></p>
   <div class="hero-inner">
     <div class="hero-copy">
-      <h1 class="hero-title" id="hero-title">מעבירים משמרת<br><span>ושומרים על הרצף</span></h1>
-      <p class="hero-lead">סוף המשמרת הוא לא סוף הטיפול בפניות. בלומדה הזו תלמדו איך להעביר למשמרת הבאה את כל המידע החשוב, כך שאף פנייה לא תיפול בין הכיסאות.</p>
-      <button type="button" class="hero-resume btn btn-main" id="heroResume" hidden></button>
+      <h1 class="hero-title" id="hero-title"><span class="ht-1">מעבירים משמרת</span><span class="ht-2">ושומרים על הרצף</span></h1>
+      <p class="hero-lead">סוף המשמרת הוא לא סוף הטיפול בפניות.</p>
+
+      <div class="hero-noa">
+        <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
+        <div class="hero-talk">
+          <div class="say-bubble hero-bubble" id="noaBubble" aria-live="polite">
+            <p class="bubble-hi">היי<span id="learnerName"></span>, אני נועה.</p>
+            <p class="bubble-ask" id="noaAsk">אתם חדשים במוקד?</p>
+          </div>
+          <div class="path-toggle" id="pathToggle" role="radiogroup" aria-labelledby="noaAsk">
+            <span class="pt-knob" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="false" class="pt-opt" data-path="new">כן, חדשים</button>
+            <button type="button" role="radio" aria-checked="false" class="pt-opt" data-path="refresh">לא, רק ריענון</button>
+          </div>
+          <button type="button" class="hero-resume btn btn-main" id="heroResume" hidden></button>
+        </div>
+      </div>
     </div>
 
     <div class="scene" id="scene">
-      <div class="guide">
-        <span class="guide-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
-        <div class="bubble" id="noaBubble" aria-live="polite">
-          <p class="bubble-hi">היי<span id="learnerName"></span>, אני נועה, מוקדנית במוקד. אני אלווה אותך לאורך הלומדה.</p>
-          <p class="bubble-ask" id="noaAsk">ענו לטלפון והתחילו את הלומדה.</p>
-        </div>
-      </div>
-      <div class="desk" aria-hidden="true"></div>
-
-      <div class="deskphone is-ringing" id="deskphone">
+      <span class="phone-halo" aria-hidden="true"></span>
+      <div class="deskphone" id="deskphone">
         <span class="ring-wave" aria-hidden="true"></span><span class="ring-wave ring-wave--2" aria-hidden="true"></span>
         <div class="handset" aria-hidden="true"><span class="handset-cord"></span></div>
         <div class="phone-body">
           <div class="phone-screen" role="status">
             <p class="ps-top"><span>קו 1 · עמדה 7</span><span id="heroClock">14:50</span></p>
-            <p class="ps-state" id="incomingWho">שיחה נכנסת</p>
-            <p class="ps-name" id="incomingSub">גב' לוי · טלפון ביתי</p>
+            <p class="ps-state" id="incomingWho">14:50</p>
+            <p class="ps-name" id="incomingSub"></p>
           </div>
           <div class="phone-keys" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>*</i><i>0</i><i>#</i></div>
           <div class="phone-side" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <button type="button" class="answer-key" id="heroAnswer"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> מענה</button>
+          <button type="button" class="answer-key" id="heroAnswer" disabled aria-describedby="noaAsk"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg> מענה</button>
           <span class="phone-led" aria-hidden="true"></span>
         </div>
       </div>
@@ -143,8 +154,92 @@
 
 <main id="main">
 
+  <!-- ===== Refresh path, 1: the key principles as three flip cards ===== -->
+  <div class="ch-sep" data-for="summary" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-refresh"/></svg> <span class="ch-sep-label">פרק 1 מתוך 3 · עקרונות חשובים</span></span></div>
+  <section class="ch" id="summary" aria-labelledby="summary-title" hidden>
+    <div class="wrap">
+      <header class="ch-head ch-head--center">
+        <h2 class="ch-title" id="summary-title" tabindex="-1">על מה מקפידים <span>כשמעבירים משמרת?</span></h2>
+        <div class="sum-dots" id="sumDots" role="img" aria-label="נפתחו 0 מתוך 3"><span></span><span></span><span></span></div>
+      </header>
+      <div class="flips" id="flips">
+        <div class="flip" data-i="0">
+          <button type="button" class="flip-front" aria-expanded="false" aria-controls="flipBack0">
+            <svg class="flip-ic" aria-hidden="true"><use href="#i-lights"/></svg>
+            <span class="flip-name">מצב הפנייה</span>
+            <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="flip-back" id="flipBack0">
+            <p class="fb-row"><span class="fb-light fb-light--red" aria-hidden="true"></span><b>דחוף</b> עכשיו</p>
+            <p class="fb-row"><span class="fb-light fb-light--yellow" aria-hidden="true"></span><b>פתוח</b> אפשר לחכות</p>
+            <p class="fb-row"><span class="fb-light fb-light--green" aria-hidden="true"></span><b>הסתיים</b> לא מעבירים</p>
+          </div>
+        </div>
+        <div class="flip" data-i="1">
+          <button type="button" class="flip-front" aria-expanded="false" aria-controls="flipBack1">
+            <svg class="flip-ic" aria-hidden="true"><use href="#i-doc"/></svg>
+            <span class="flip-name">חמשת הממים</span>
+            <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="flip-back flip-back--chips" id="flipBack1">
+            <span class="m-chip">מי</span><span class="m-chip">מה</span><span class="m-chip">מצב</span><span class="m-chip">מתי</span><span class="m-chip m-chip--key">משימה + שעה</span>
+          </div>
+        </div>
+        <div class="flip" data-i="2">
+          <button type="button" class="flip-front" aria-expanded="false" aria-controls="flipBack2">
+            <svg class="flip-ic" aria-hidden="true"><use href="#i-sort"/></svg>
+            <span class="flip-name">מה קודם</span>
+            <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+          </button>
+          <div class="flip-back" id="flipBack2">
+            <p class="order-row order-row--red"><b>1</b> דחוף</p>
+            <p class="order-row order-row--yellow"><b>2</b> פתוח</p>
+            <p class="order-row order-row--done">הסתיים</p>
+          </div>
+        </div>
+      </div>
+      <div class="ch-done" hidden></div>
+    </div>
+  </section>
+
+  <!-- ===== Refresh path, 2: one focused example (Ronit) ===== -->
+  <div class="ch-sep" data-for="example" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-clock"/></svg> <span class="ch-sep-label">פרק 2 מתוך 3 · דוגמה</span></span></div>
+  <section class="ch ch--tint" id="example" aria-labelledby="example-title" hidden>
+    <div class="wrap">
+      <h2 class="visually-hidden" id="example-title" tabindex="-1">דוגמה: הפנייה של רונית</h2>
+      <div class="ex-layout">
+        <div class="ex-side">
+          <div class="say-row ex-say">
+            <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
+            <p class="say-bubble" id="exAsk">המשמרת שלי נגמרת.<br><b>מה אבי צריך לעשות עם רונית?</b></p>
+          </div>
+          <div class="ex-time" id="exTime">
+            <div class="ex-track" aria-hidden="true"><span class="ex-fill"></span><span class="ex-dot ex-dot--now"></span><span class="ex-dot ex-dot--due"></span><span class="ex-dot ex-dot--visit"></span></div>
+            <ol class="ex-ticks">
+              <li><b>15:00</b><span>עכשיו</span></li>
+              <li class="ex-due"><b>15:30</b><span class="ex-due-label"></span></li>
+              <li><b>16:00</b><span>ביקור</span></li>
+            </ol>
+          </div>
+        </div>
+        <div class="ex-card">
+          <div class="ex-card-head"><b>רונית אברהם</b><span class="ex-badge" id="exBadge" hidden><span class="dot dot--red" aria-hidden="true"></span>דחוף</span></div>
+          <dl class="ex-rec">
+            <dt>מה</dt><dd>אין אינטרנט וטלפון</dd>
+            <dt>מצב</dt><dd>טכנאי עוד לא שובץ</dd>
+            <dt>מתי</dt><dd>ביקור ב-16:00</dd>
+            <dt class="ex-task-key">משימה</dt><dd class="ex-task" id="exTask">?</dd>
+          </dl>
+          <div class="ex-opts" id="exOpts" role="group" aria-labelledby="exAsk"></div>
+          <div id="exFeedback" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="ch-done" hidden></div>
+    </div>
+  </section>
+
   <!-- ===== 1: story – animated call-center stage ===== -->
-  <div class="ch-sep" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-phone-c"/></svg> פרק 1 מתוך 5 · פתיחה</span></div>
+  <div class="ch-sep" data-for="story" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-phone-c"/></svg> <span class="ch-sep-label">פרק 1 מתוך 5 · פתיחה</span></span></div>
   <section class="ch ch--story" id="story" aria-labelledby="story-title" hidden>
     <div class="wrap wrap--wide">
       <header class="ch-head ch-head--center">
@@ -170,7 +265,7 @@
   </section>
 
   <!-- ===== 2: states – flow diagram + time slider ===== -->
-  <div class="ch-sep" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-lights"/></svg> פרק 2 מתוך 5 · מצבי הפניות</span></div>
+  <div class="ch-sep" data-for="states" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-lights"/></svg> <span class="ch-sep-label">פרק 2 מתוך 5 · מצבי הפניות</span></span></div>
   <section class="ch ch--tint" id="states" aria-labelledby="states-title" hidden>
     <div class="wrap">
       <header class="ch-head ch-head--center">
@@ -204,7 +299,7 @@
   </section>
 
   <!-- ===== 3: five M's – record that builds itself ===== -->
-  <div class="ch-sep" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-doc"/></svg> פרק 3 מתוך 5 · חמשת הממים</span></div>
+  <div class="ch-sep" data-for="record" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-doc"/></svg> <span class="ch-sep-label">פרק 3 מתוך 5 · חמשת הממים</span></span></div>
   <section class="ch" id="record" aria-labelledby="record-title" hidden>
     <div class="wrap">
       <div class="rec-layout">
@@ -237,7 +332,7 @@
   </section>
 
   <!-- ===== 4: sorting – colored section, board in center ===== -->
-  <div class="ch-sep" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-sort"/></svg> פרק 4 מתוך 5 · מיון פניות</span></div>
+  <div class="ch-sep" data-for="practice" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-sort"/></svg> <span class="ch-sep-label">פרק 4 מתוך 5 · מיון פניות</span></span></div>
   <section class="ch ch--deep" id="practice" aria-labelledby="practice-title" hidden>
     <div class="deep-deco" aria-hidden="true"><span></span><span></span></div>
     <div class="wrap wrap--wide">
@@ -259,8 +354,8 @@
     </div>
   </section>
 
-  <!-- ===== 6: handover – form + side info ===== -->
-  <div class="ch-sep" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-clip"/></svg> פרק 5 מתוך 5 · טופס העברה</span></div>
+  <!-- ===== Handover – the digital sheet (both paths) ===== -->
+  <div class="ch-sep" data-for="handover" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-clip"/></svg> <span class="ch-sep-label">פרק 5 מתוך 5 · טופס העברה</span></span></div>
   <section class="ch" id="handover" aria-labelledby="handover-title" hidden>
     <div class="wrap wrap--wide">
       <div class="ho-layout">
@@ -269,9 +364,8 @@
           <h2 class="ch-title" id="handover-title" tabindex="-1">טופס <span>העברת משמרת</span></h2>
           <div class="say-row say-row--stack">
             <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
-            <p class="say-bubble">הנה טופס העברת המשמרת החדש שיצרנו עבורכם. לפניכם רשימת הפניות שטיפלתי בהן היום. מלאו בהתאם את הטופס, כדי שאוכל להעביר את המשמרת בצורה הטובה ביותר לאבי, המוקדן שמחליף אותי.</p>
+            <p class="say-bubble" id="hoNoa">אלה הפניות שלי מהיום.<br><b>מלאו את הדף לאבי.</b></p>
           </div>
-          <h3 class="sub-title">הפניות שלך היום</h3>
           <ul class="today">
             <li><b>משפחת לוי</b> הטלוויזיה לא קלטה ערוצים. הטכנאי החליף ממיר והכול עובד.</li>
             <li><b>משה כהן</b> ביקש אינטרנט מהיר. הוצעה התקנה מחר ב-9:00, צריך לאשר עד 18:00 היום.</li>
@@ -279,59 +373,96 @@
           </ul>
         </aside>
 
-        <form class="sheet" id="handoverForm" novalidate aria-labelledby="sheetTitle">
-          <div class="sheet-head">
-            <h3 class="sheet-title" id="sheetTitle">דף העברת משמרת</h3>
-            <img src="assets/logo-dark.svg" alt="" width="104" height="28">
-          </div>
-
-          <div class="row g-3">
-            <div class="col-sm-4"><label for="hoFrom" class="form-label">מי מעביר</label><input type="text" class="form-control" id="hoFrom" required autocomplete="off" maxlength="200"></div>
-            <div class="col-sm-4"><label for="hoTo" class="form-label">למי</label><input type="text" class="form-control" id="hoTo" required autocomplete="off" maxlength="200"></div>
-            <div class="col-sm-4"><label for="hoTime" class="form-label">שעה</label><input type="time" class="form-control" id="hoTime" required></div>
-          </div>
-
-          <fieldset class="sheet-block sheet-block--red">
-            <legend><span class="dot dot--red" aria-hidden="true"></span> דחוף · לטפל קודם</legend>
-            <div class="row g-3">
-              <div class="col-md-4"><label for="urgCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="urgCustomer" required autocomplete="off" maxlength="200"></div>
-              <div class="col-md-4"><label for="urgIssue" class="form-label">מה התקלה</label><input type="text" class="form-control" id="urgIssue" required autocomplete="off" maxlength="200"></div>
-              <div class="col-md-4"><label for="urgAction" class="form-label">מה לעשות ועד מתי</label><input type="text" class="form-control" id="urgAction" required autocomplete="off" maxlength="200"></div>
+        <div class="ho-main">
+          <form class="sheet" id="handoverForm" novalidate aria-labelledby="sheetTitle">
+            <div class="sheet-head">
+              <h3 class="sheet-title" id="sheetTitle">דף העברת משמרת</h3>
+              <img src="assets/logo-dark.svg" alt="" width="104" height="28">
             </div>
-          </fieldset>
-
-          <fieldset class="sheet-block sheet-block--yellow">
-            <legend><span class="dot dot--yellow" aria-hidden="true"></span> פתוח</legend>
             <div class="row g-3">
-              <div class="col-md-4"><label for="openCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="openCustomer" required autocomplete="off" maxlength="200"></div>
-              <div class="col-md-4"><label for="openIssue" class="form-label">מה התקלה</label><input type="text" class="form-control" id="openIssue" required autocomplete="off" maxlength="200"></div>
-              <div class="col-md-4"><label for="openAction" class="form-label">מה לעשות ועד מתי</label><input type="text" class="form-control" id="openAction" required autocomplete="off" maxlength="200"></div>
+              <div class="col-sm-4"><label for="hoFrom" class="form-label">מי מעביר</label><input type="text" class="form-control" id="hoFrom" required autocomplete="off" maxlength="200"></div>
+              <div class="col-sm-4"><label for="hoTo" class="form-label">למי</label><input type="text" class="form-control" id="hoTo" required autocomplete="off" maxlength="200"></div>
+              <div class="col-sm-4"><label for="hoTime" class="form-label">שעה</label><input type="time" class="form-control" id="hoTime" required></div>
             </div>
-          </fieldset>
 
-          <div class="actions no-print">
-            <button type="submit" class="btn btn-main btn-lg">העברה לאבי <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-            <button type="button" class="btn-text" id="printBlank">הדפסת טופס ריק</button>
+            <fieldset class="sheet-block sheet-block--red">
+              <legend><span class="dot dot--red" aria-hidden="true"></span> דחוף · לטפל קודם</legend>
+              <div class="row g-3">
+                <div class="col-md-6"><label for="urgCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="urgCustomer" required autocomplete="off" maxlength="200"></div>
+                <div class="col-md-6" id="urgDeadlineText"><label for="urgAction" class="form-label">עד מתי</label><input type="text" class="form-control" id="urgAction" required autocomplete="off" maxlength="200"></div>
+                <div class="col-md-6" id="urgDeadlineChoice" hidden>
+                  <p class="form-label" id="urgChoiceLabel">עד מתי לשבץ טכנאי?</p>
+                  <div class="time-chips" role="radiogroup" aria-labelledby="urgChoiceLabel">
+                    <button type="button" role="radio" aria-checked="false" class="time-chip" data-time="15:00">15:00</button>
+                    <button type="button" role="radio" aria-checked="false" class="time-chip" data-time="15:30">15:30</button>
+                    <button type="button" role="radio" aria-checked="false" class="time-chip" data-time="16:00">16:00</button>
+                  </div>
+                </div>
+              </div>
+              <div class="note" data-note="urgent">
+                <label for="urgNote" class="form-label">מה אבי צריך לדעת?</label>
+                <div class="note-box">
+                  <textarea id="urgNote" class="form-control note-input" rows="3" required aria-describedby="urgNoteMsg" placeholder="מה קרה, מה כבר נעשה, מה הצעד הבא"></textarea>
+                  <span class="note-count" aria-hidden="true">0/255</span>
+                </div>
+                <p class="note-msg" id="urgNoteMsg" aria-live="polite"></p>
+              </div>
+            </fieldset>
+
+            <fieldset class="sheet-block sheet-block--yellow">
+              <legend><span class="dot dot--yellow" aria-hidden="true"></span> פתוח</legend>
+              <div class="row g-3">
+                <div class="col-md-6"><label for="openCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="openCustomer" required autocomplete="off" maxlength="200"></div>
+                <div class="col-md-6"><label for="openAction" class="form-label">עד מתי</label><input type="text" class="form-control" id="openAction" required autocomplete="off" maxlength="200"></div>
+              </div>
+              <div class="note" data-note="open">
+                <label for="openNote" class="form-label">מה אבי צריך לדעת?</label>
+                <div class="note-box">
+                  <textarea id="openNote" class="form-control note-input" rows="3" required aria-describedby="openNoteMsg" placeholder="מה קרה, מה כבר נעשה, מה הצעד הבא"></textarea>
+                  <span class="note-count" aria-hidden="true">0/255</span>
+                </div>
+                <p class="note-msg" id="openNoteMsg" aria-live="polite"></p>
+              </div>
+            </fieldset>
+
+            <div class="actions no-print">
+              <button type="submit" class="btn btn-main btn-lg" id="hoSend">העברה לאבי <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <button type="button" class="btn-text" id="printBlank">הדפסת טופס ריק</button>
+            </div>
+            <p class="send-reason no-print" id="hoSendReason" hidden>אפשר לשלוח אחרי שמקצרים את התיאור.</p>
+            <div class="no-print" id="handoverFeedback" aria-live="polite"></div>
+            <div class="result result--example no-print" id="handoverExample" hidden>
+              <h4 class="result-title">כך נראה דף מלא</h4>
+              <p><span class="dot dot--red" aria-hidden="true"></span> <b>דחוף:</b> רונית אברהם · עד 15:30 · אין אינטרנט וטלפון, הנתב הופעל מחדש ולא עזר. לשבץ טכנאי לביקור ב-16:00 ולעדכן אותה.</p>
+              <p class="mb-0"><span class="dot dot--yellow" aria-hidden="true"></span> <b>פתוח:</b> משה כהן · עד 18:00 · ביקש אינטרנט מהיר. הוצעה התקנה מחר ב-9:00, לחזור אליו לאישור.</p>
+            </div>
+          </form>
+
+          <div class="sheet ho-review" id="hoReview" hidden tabindex="-1" aria-labelledby="hoReviewTitle">
+            <div class="say-row ho-review-say">
+              <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
+              <p class="say-bubble" id="hoReviewTitle">ככה אבי יקבל את הדף. הכול נכון?</p>
+            </div>
+            <div class="rv-list" id="hoReviewList"></div>
+            <div class="rv-actions">
+              <button type="button" class="btn btn-main btn-lg" id="hoConfirm">אישור ושליחה</button>
+              <button type="button" class="btn-text" id="hoEdit">עריכה</button>
+            </div>
           </div>
 
-          <div class="no-print" id="handoverFeedback" aria-live="polite"></div>
-          <div class="result no-print" id="hoPreviewWrap" hidden>
-            <h4 class="result-title">כך אבי יקבל את הדף</h4>
-            <div id="hoPreview"></div>
+          <div class="sheet ho-sent" id="hoSent" hidden tabindex="-1">
+            <span class="ho-sent-mark" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
+            <p class="ho-sent-title">אבי קיבל את הדף</p>
+            <div class="rv-list" id="hoSentList"></div>
           </div>
-          <div class="result result--example no-print" id="handoverExample" hidden>
-            <h4 class="result-title">כך נראה דף מלא</h4>
-            <p><span class="dot dot--red" aria-hidden="true"></span> <b>דחוף:</b> רונית אברהם · אין אינטרנט וטלפון בבית · לשבץ טכנאי עד 15:30 לביקור ב-16:00 ולעדכן אותה.</p>
-            <p class="mb-0"><span class="dot dot--yellow" aria-hidden="true"></span> <b>פתוח:</b> משה כהן · התקנת אינטרנט מהיר · לחזור אליו עד 18:00 לאישור הביקור מחר ב-9:00.</p>
-          </div>
-        </form>
+        </div>
       </div>
       <div class="ch-done" hidden></div>
     </div>
   </section>
 
   <!-- ===== Finale ===== -->
-  <div class="ch-sep" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-check"/></svg> סיום</span></div>
+  <div class="ch-sep" data-for="finale" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-check"/></svg> <span class="ch-sep-label">סיום</span></span></div>
   <section class="finale" id="finale" aria-labelledby="finale-title" hidden>
     <div class="wrap finale-inner">
       <div class="finale-visual" aria-hidden="true">
@@ -378,6 +509,7 @@
 <script src="js/states.js"></script>
 <script src="js/record.js"></script>
 <script src="js/sort.js"></script>
+<script src="js/refresh.js"></script>
 <script src="js/handover.js"></script>
 <script src="js/editor.js"></script>
 <script src="js/submit.js"></script>

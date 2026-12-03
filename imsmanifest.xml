@@ -42,6 +42,7 @@
       <file href="js/SCORM_API_wrapper.js"/>
       <file href="js/data.js"/>
       <file href="js/editor.js"/>
+      <file href="js/refresh.js"/>
       <file href="js/handover.js"/>
       <file href="js/hero.js"/>
       <file href="js/progress.js"/>

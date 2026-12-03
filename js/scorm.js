@@ -12,6 +12,13 @@
    (chapters, first answers, "submitted") kept in
    cmi.suspend_data, lesson_location, session_time, clean exit.
 
+   Stage 3 (client incident):
+   - Learning path (new / refresh) is the FIRST interaction,
+     written the moment the learner answers the opening call.
+   - Graded questions depend on the path (data.js).
+   - Two free-text descriptions from the handover sheet are
+     reported in full, exactly as the learner approved them.
+
    Notes:
    - pipwerks already sets cmi.core.lesson_status = "incomplete"
      on first launch and sets cmi.core.exit on quit (suspend
@@ -27,7 +34,7 @@ const Scorm = (function () {
   let connected = false;
   let reviewMode = false;
   let finished = false;          // quit was already called
-  let interactionsWritten = false; // never write the 13 interactions twice
+  let interactionsWritten = false; // never write the interactions twice
 
   /* ---------- Connection ---------- */
 
@@ -85,8 +92,14 @@ const Scorm = (function () {
        intro      – the opening call was answered
        done       – finished chapter ids
        answers    – first answer per graded question {response, result, time}
-       submitted  – {score, status} after the final submit */
+       submitted  – {score, status} after the final submit
+       path       – 'new' | 'refresh' (locked once the call is answered)
+       pathSent   – the path was already written as interaction 0
+       notes      – {urgent, open}: the descriptions the learner approved */
   const LOCAL_KEYS = {
+    path: 'kishurim-lomda-path',
+    pathSent: 'kishurim-lomda-path-sent',
+    notes: 'kishurim-lomda-notes',
     intro: 'kishurim-lomda-intro',
     done: 'kishurim-lomda-progress',
     answers: 'kishurim-lomda-answers',
@@ -184,7 +197,9 @@ const Scorm = (function () {
 
   /* ---------- First answers + interactions ---------- */
 
-  /* One line, no extra spaces, at most 255 characters (CMIString255) */
+  /* Graded answers come from short inputs (maxlength 200): one line, no extra spaces.
+     The 255 cut is only a last guard – the free-text descriptions never reach it,
+     because the handover sheet blocks sending a description that is too long. */
   function cleanText(value) {
     return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 255);
   }
@@ -193,6 +208,35 @@ const Scorm = (function () {
   function timeNow() {
     const d = new Date();
     return [d.getHours(), d.getMinutes(), d.getSeconds()].map((n) => String(n).padStart(2, '0')).join(':');
+  }
+
+  /* Appends one interaction after cmi.interactions._count. No commit here. */
+  function writeInteraction(fields) {
+    let n = parseInt(scormGet('cmi.interactions._count'), 10);
+    if (!Number.isFinite(n)) n = 0;
+    const base = `cmi.interactions.${n}.`;
+    let ok = scormSet(`${base}id`, fields.id);
+    ok = scormSet(`${base}type`, fields.type || 'fill-in') && ok;
+    ok = scormSet(`${base}student_response`, fields.response) && ok;
+    if (fields.pattern) ok = scormSet(`${base}correct_responses.0.pattern`, cleanText(fields.pattern)) && ok;
+    ok = scormSet(`${base}result`, fields.result) && ok;
+    ok = scormSet(`${base}weighting`, fields.weighting) && ok;
+    ok = scormSet(`${base}time`, fields.time || timeNow()) && ok;
+    return ok;
+  }
+
+  /* The learner's path. Locked when the opening call is answered.
+     Inside the LMS it is written at once as the first interaction,
+     before any answer of the questionnaire (client request). */
+  function lockPath(path) {
+    if (!PATHS[path] || getState('path', null)) return getState('path', null);
+    if (typeof Progress !== 'undefined' && Progress.editor) return path;
+    setState('path', path);
+    if (connected && !reviewMode && !getState('pathSent', false)) {
+      const ok = writeInteraction({ id: SCORM_PATH_ID, response: PATHS[path].label, result: 'neutral', weighting: 0 });
+      if (ok) setState('pathSent', true); // setState also saves (commit)
+    }
+    return path;
   }
 
   /* Called by the exercises. Ignored if this question already has an answer,
@@ -206,28 +250,38 @@ const Scorm = (function () {
     return true;
   }
 
-  /* Writes the 13 questions as interactions, appended after cmi.interactions._count.
+  /* A description the learner approved on the review step ("אישור ושליחה").
+     Kept exactly as shown; refused (false) if it is empty or longer than the limit,
+     so a description is never cut. The latest approved version is the one reported. */
+  function recordNote(key, raw) {
+    if (!SCORM_NOTE_IDS[key] || getState('submitted', null)) return false;
+    if (typeof Progress !== 'undefined' && Progress.editor) return false;
+    const text = noteText(raw);
+    if (!text || text.length > NOTE_LIMIT) return false;
+    const notes = getState('notes', {});
+    notes[key] = { text, time: timeNow() };
+    setState('notes', notes);
+    return true;
+  }
+
+  /* Writes the graded questions of the learner's path, then the two descriptions.
      Returns true only if every write succeeded. No commit here. */
   function writeInteractions() {
     const answers = getState('answers', {});
-    let n = parseInt(scormGet('cmi.interactions._count'), 10);
-    if (!Number.isFinite(n)) n = 0;
     let ok = true;
-    SCORM_INTERACTIONS.forEach((q) => {
+    scormInteractionsFor(getState('path', 'new')).forEach((q) => {
       const a = answers[q.id];
       if (!a) {
         console.warn(`[SCORM] No answer recorded for ${q.id} – not sent.`);
         return;
       }
-      const base = `cmi.interactions.${n}.`;
-      ok = scormSet(`${base}id`, q.id) && ok;
-      ok = scormSet(`${base}type`, q.type) && ok;
-      ok = scormSet(`${base}student_response`, a.response) && ok;
-      ok = scormSet(`${base}correct_responses.0.pattern`, cleanText(q.pattern)) && ok;
-      ok = scormSet(`${base}result`, a.result) && ok;
-      ok = scormSet(`${base}weighting`, q.weighting) && ok;
-      ok = scormSet(`${base}time`, a.time) && ok;
-      n++;
+      ok = writeInteraction({ id: q.id, type: q.type, response: a.response, pattern: q.pattern, result: a.result, weighting: q.weighting, time: a.time }) && ok;
+    });
+    const notes = getState('notes', {});
+    Object.keys(SCORM_NOTE_IDS).forEach((key) => {
+      const note = notes[key];
+      if (!note) return;
+      ok = writeInteraction({ id: SCORM_NOTE_IDS[key], response: note.text, result: 'neutral', weighting: 0, time: note.time }) && ok;
     });
     if (!ok) console.warn('[SCORM] Some interaction fields were refused by the LMS.');
     return ok;
@@ -235,11 +289,13 @@ const Scorm = (function () {
 
   /* ---------- Score, status, submit ---------- */
 
-  /* 0–100: correct first answers out of all 13 (a missing answer counts as wrong) */
+  /* 0–100: correct first answers out of the graded questions of the learner's path
+     (13 for new employees, 5 for refresh). A missing answer counts as wrong. */
   function computeScore() {
     const answers = getState('answers', {});
-    const correct = SCORM_INTERACTIONS.filter((q) => answers[q.id] && answers[q.id].result === 'correct').length;
-    return Math.round((correct / SCORM_INTERACTIONS.length) * 100);
+    const list = scormInteractionsFor(getState('path', 'new'));
+    const correct = list.filter((q) => answers[q.id] && answers[q.id].result === 'correct').length;
+    return Math.round((correct / list.length) * 100);
   }
 
   /* Session length as CMITimespan HHHH:MM:SS */
@@ -318,6 +374,7 @@ const Scorm = (function () {
     get connected() { return connected; },
     get reviewMode() { return reviewMode; },
     get submitted() { return getState('submitted', null); },
+    get path() { return getState('path', null); },
     PASSING_SCORE,
     get: scormGet,
     getFirstName,
@@ -325,6 +382,8 @@ const Scorm = (function () {
     setState,
     setLocation,
     recordAnswer,
+    recordNote,
+    lockPath,
     computeScore,
     submit,
     quit: quitScorm

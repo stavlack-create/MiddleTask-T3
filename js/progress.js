@@ -16,6 +16,8 @@ const Progress = (function () {
   const DONE_TEXT = {
     story: 'ראיתם מה קורה כשפרט אחד לא עובר. עכשיו נלמד איך מונעים את זה.',
     states: 'דחוף, פתוח או הסתיים, והמצב תלוי בשעה.',
+    summary: 'מצב, חמשת הממים, ומה קודם. עכשיו לדוגמה מהיום.',
+    example: 'משימה עם שעה היא מה שהופך פנייה לדחופה.',
     record: 'מי, מה, מצב, מתי, משימה. הרשומה עונה על הכול.',
     practice: 'סיימתם את המיון. בכל פנייה מופיע ההסבר למצב הנכון.',
     sim: 'עברתם ארבעה רגעים אמיתיים מהמוקד.',
@@ -35,9 +37,15 @@ const Progress = (function () {
   /* Inside the LMS the editor views are switched off (SCORM_SPEC.md, part 6) */
   const inLms = typeof Scorm !== 'undefined' && Scorm.connected;
   const EDITOR = !inLms && (location.hash === '#editor' || location.hash === '#overview');
-  const ids = CHAPTERS.map((c) => c.id);
-  const done = new Set(read(KEY, []).filter((id) => ids.includes(id)));
-  let intro = Boolean(read(KEY_INTRO, false)) || done.size > 0;
+  /* The chapters depend on the learner's path (chosen in the hero).
+     Before the choice the list is empty; learners from stage 2 (no path saved) continue as "new". */
+  const savedDone = read(KEY, []);
+  let intro = Boolean(read(KEY_INTRO, false)) || savedDone.length > 0;
+  let path = EDITOR ? 'all' : (Scorm.path || (intro ? 'new' : null));
+  let CHAPTERS = EDITOR ? CHAPTERS_ALL : chaptersFor(path);
+  let ids = CHAPTERS.map((c) => c.id);
+  const ALL_IDS = CHAPTERS_ALL.map((c) => c.id);
+  const done = new Set(savedDone.filter((id) => ids.includes(id)));
 
   /* Index of the furthest chapter that may be on the page (-1 = none) */
   const openUntil = () => {
@@ -45,8 +53,8 @@ const Progress = (function () {
     const i = ids.findIndex((id) => !done.has(id));
     return i === -1 ? ids.length - 1 : i;
   };
-  const canOpen = (id) => EDITOR || ids.indexOf(id) <= openUntil();
-  const allDone = () => EDITOR || done.size === ids.length;
+  const canOpen = (id) => EDITOR || (ids.includes(id) && ids.indexOf(id) <= openUntil());
+  const allDone = () => EDITOR || (ids.length > 0 && done.size === ids.length);
   const nextOpenId = () => (allDone() ? 'finale' : ids[openUntil()]);
 
   /* ---- Top navigation: numbered steps, current chapter expands with its name ---- */
@@ -85,7 +93,7 @@ const Progress = (function () {
         if (en.isIntersecting) setCurrent(ids.includes(en.target.id) ? en.target.id : null);
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
-    ['top', ...ids, 'finale'].forEach((id) => io.observe(document.getElementById(id)));
+    ['top', ...ALL_IDS, 'finale'].forEach((id) => io.observe(document.getElementById(id)));
   }
 
   /* Short "done" line at the end of a chapter (no button) */
@@ -106,8 +114,21 @@ const Progress = (function () {
     toast.timer = setTimeout(() => t.classList.remove('is-on'), 2600);
   }
 
-  /* Shows every unlocked part; future parts stay closed */
+  /* Chapter separators ("פרק 2 מתוך 5 · …") follow the path; separators of other paths are hidden */
+  function renderSeps() {
+    document.querySelectorAll('.ch-sep[data-for]').forEach((sep) => {
+      const i = ids.indexOf(sep.dataset.for);
+      sep.hidden = i === -1 || !canOpen(sep.dataset.for);
+      const label = sep.querySelector('.ch-sep-label');
+      if (i !== -1 && label) label.textContent = `פרק ${i + 1} מתוך ${ids.length} · ${CHAPTERS[i].label}`;
+    });
+    const fin = document.querySelector('.ch-sep[data-for="finale"]');
+    if (fin) fin.hidden = !allDone();
+  }
+
+  /* Shows every unlocked part; future parts and parts of the other path stay closed */
   function revealOpen(animate) {
+    ALL_IDS.filter((cid) => !ids.includes(cid)).forEach((cid) => { document.getElementById(cid).hidden = true; });
     ids.forEach((cid) => {
       const el = document.getElementById(cid);
       const open = canOpen(cid);
@@ -118,6 +139,7 @@ const Progress = (function () {
     if (allDone() && finale.hidden && animate) finale.classList.add('is-new');
     finale.hidden = !allDone();
     if (allDone()) renderFinale();
+    renderSeps();
   }
 
   function renderFinale() {
@@ -157,21 +179,33 @@ const Progress = (function () {
     }, REVEAL_DELAY[id] || 1200);
   }
 
-  /* Gate 0: the hero call was answered */
-  function completeIntro() {
+  /* The learner picked a path (hero toggle). Until the call is answered it can still change. */
+  function previewPath(p) {
+    if (EDITOR || intro) return;
+    path = p;
+    CHAPTERS = chaptersFor(p);
+    ids = CHAPTERS.map((c) => c.id);
+    renderSteps();
+  }
+
+  /* Gate 0: the hero call was answered – the path is locked and reported */
+  function completeIntro(p) {
+    const first = () => ids[0];
     if (EDITOR) {
-      setTimeout(() => { scrollTo('story'); document.dispatchEvent(new CustomEvent('lomda:storyStart')); }, 1200);
+      setTimeout(() => { scrollTo(p === 'refresh' ? 'summary' : 'story'); if (p !== 'refresh') document.dispatchEvent(new CustomEvent('lomda:storyStart')); }, 1200);
       return;
     }
     if (intro) return;
+    previewPath(p);
+    Scorm.lockPath(p);
     intro = true;
     write(KEY_INTRO, true);
-    Scorm.setLocation('story');
+    Scorm.setLocation(first());
     renderSteps();
     setTimeout(() => {
       revealOpen(true);
-      scrollTo('story');
-      document.dispatchEvent(new CustomEvent('lomda:storyStart'));
+      scrollTo(first());
+      if (first() === 'story') document.dispatchEvent(new CustomEvent('lomda:storyStart'));
     }, 1500);
   }
 
@@ -189,7 +223,7 @@ const Progress = (function () {
     window.addEventListener('hashchange', () => window.location.reload());
     document.querySelectorAll('.js-reset').forEach((b) => b.addEventListener('click', () => {
       try {
-        [KEY, KEY_INTRO, 'kishurim-lomda-score', 'kishurim-lomda-current'].forEach((k) => localStorage.removeItem(k));
+        [KEY, KEY_INTRO, 'kishurim-lomda-score', 'kishurim-lomda-current', 'kishurim-lomda-path', 'kishurim-lomda-path-sent', 'kishurim-lomda-notes', 'kishurim-lomda-answers', 'kishurim-lomda-submitted'].forEach((k) => localStorage.removeItem(k));
       } catch (e) { /* storage blocked */ }
       window.scrollTo(0, 0);
       window.location.reload();
@@ -197,5 +231,5 @@ const Progress = (function () {
   }
 
   init();
-  return { renderFinale, complete, completeIntro, go, scrollTo, nextOpenId, editor: EDITOR, isDone: (id) => (EDITOR && id === 'story') || done.has(id), introDone: () => !EDITOR && intro };
+  return { renderFinale, complete, completeIntro, previewPath, get path() { return path; }, go, scrollTo, nextOpenId, editor: EDITOR, isDone: (id) => (EDITOR && id === 'story') || done.has(id), introDone: () => !EDITOR && intro };
 })();
