@@ -11,7 +11,9 @@
      saved (line breaks → " / "), so what is approved is what
      the LMS gets. A description that is too long cannot be sent.
    • On send: validation, then the existing content checks
-     (graded, first complete attempt). If they pass: a review
+     (graded, first complete attempt). Two attempts: after the
+     second one that does not pass, feedback + the example sheet,
+     and the learner continues. If they pass: a review
      step "ככה אבי יקבל את הדף" → "אישור ושליחה" or "עריכה".
      Confirming saves the two descriptions for the LMS report.
    ========================================================== */
@@ -28,6 +30,7 @@
   const val = (id) => document.getElementById(id).value.trim();
 
   const isRefresh = () => Progress.path === 'refresh';
+  let checkTries = 0; // complete attempts that reached the content check (two, then continue)
 
   /* ---- Path: the instructions and one question change ---- */
   const textDeadline = document.getElementById('urgDeadlineText');
@@ -160,11 +163,21 @@
     else Scorm.recordAnswer(SCORM_HANDOVER_IDS.urgentDeadline, val('urgAction'), checks[2].ok);
     Scorm.recordAnswer(SCORM_HANDOVER_IDS.openDeadline, val('openAction'), checks[3].ok);
 
+    checkTries++;
     if (failed.length === 0) {
       clearFeedback(feedback);
       example.hidden = true;
       reviewList.innerHTML = sheetRows();
       show('review');
+    } else if (checkTries >= 2) {
+      // Second attempt that does not pass: feedback + the example sheet, then the learner continues
+      showFeedback(feedback, 'partial', `<ul class="mb-0 mt-1">${failed.map((c) => `<li>${c.msg}</li>`).join('')}</ul>
+        <button type="button" class="btn-text mt-3" id="hoContinue">הבנתי, ממשיכים ${icon('i-arrow')}</button>`);
+      example.hidden = false;
+      document.getElementById('hoContinue').addEventListener('click', () => {
+        reviewList.innerHTML = sheetRows();
+        show('review');
+      });
     } else {
       if (failed.length < checks.length) {
         showFeedback(feedback, 'partial', `<ul class="mb-0 mt-1">${failed.map((c) => `<li>${c.msg}</li>`).join('')}</ul>`);

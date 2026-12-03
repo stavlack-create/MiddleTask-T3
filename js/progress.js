@@ -25,7 +25,8 @@ const Progress = (function () {
     quiz: 'סיימתם את הלומדה.'
   };
   // Time to read the feedback before the next part opens (longer where the result matters)
-  const REVEAL_DELAY = { practice: 4500, handover: 2200 };
+  const REVEAL_DELAY = { practice: 5500, record: 3500, example: 4000, handover: 3500 };
+  const REVEAL_DEFAULT = 2800;
 
   // KEY → 'done', KEY_INTRO → 'intro' in the learner's state (see scorm.js)
   const STATE_KEY = { [KEY]: 'done', [KEY_INTRO]: 'intro' };
@@ -179,7 +180,7 @@ const Progress = (function () {
     setTimeout(() => {
       revealOpen(true);
       scrollTo(nextOpenId());
-    }, REVEAL_DELAY[id] || 1200);
+    }, REVEAL_DELAY[id] || REVEAL_DEFAULT);
   }
 
   /* The learner picked a path (hero toggle). Until the call is answered it can still change. */

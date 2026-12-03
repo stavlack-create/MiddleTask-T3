@@ -2,7 +2,8 @@
    record.js – Chapter 3: the five M's.
    Each M is a row of the record. Clicking it fills that part.
    When the record is complete, a short drill opens:
-   find the missing M, one record at a time.
+   find the missing M, one record at a time. Two tries per
+   record; after that the answer is shown and the learner moves on.
    ========================================================== */
 (function initFiveM() {
   const list = document.getElementById('mList');
@@ -12,6 +13,7 @@
   const added = new Set();
   let builderDone = false;
   let drillIndex = 0;
+  const MAX_TRIES = 2; // then the answer is shown and the learner moves on
 
   const fields = document.getElementById('recFields');
   const meter = document.getElementById('recMeter');
@@ -85,11 +87,17 @@
     const fb = drillItem.querySelector('.drill-fb');
     // SCORM: only the first click on each record is reported
     Scorm.recordAnswer(d.scormId, mLabel(btn.dataset.m), btn.dataset.m === d.answer);
-    if (btn.dataset.m === d.answer) {
-      btn.classList.add('is-right');
+    const right = btn.dataset.m === d.answer;
+    if (!right) { btn.classList.add('is-wrong'); btn.disabled = true; }
+    const tries = drillItem.querySelectorAll('.drill-btn.is-wrong').length;
+    // Two tries at most: after the second miss the answer is shown with the reason, and the learner moves on
+    if (right || tries >= MAX_TRIES) {
+      const answerBtn = drillItem.querySelector(`.drill-btn[data-m="${d.answer}"]`);
+      answerBtn.classList.add('is-right');
       drillItem.querySelectorAll('.drill-btn').forEach((b) => { b.disabled = true; });
       const last = drillIndex === MISSING_M_DRILL.length - 1;
-      showFeedback(fb, 'correct', `חסר "${d.answer}". ${d.why}`);
+      if (right) showFeedback(fb, 'correct', `חסר "${d.answer}". ${d.why}`);
+      else showFeedback(fb, 'wrong', `חסר "${d.answer}". ${d.why}`);
       if (!last) {
         fb.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-main drill-next mt-3">לרשומה הבאה ${icon('i-arrow')}</button>`);
         drillItem.querySelector('.drill-next').focus();
@@ -97,9 +105,7 @@
         Progress.complete('record');
       }
     } else {
-      btn.classList.add('is-wrong');
-      btn.disabled = true;
-      showFeedback(fb, 'wrong', `"${btn.dataset.m}" כבר מופיע ברשומה. נסו מ' אחר.`);
+      showFeedback(fb, 'wrong', `"${btn.dataset.m}" כבר מופיע ברשומה. נסו עוד פעם אחת.`);
     }
   });
 

@@ -64,6 +64,7 @@
   const badge = document.getElementById('exBadge');
   const feedback = document.getElementById('exFeedback');
 
+  let tries = 0; // two tries, then the answer is shown
   box.innerHTML = REFRESH_EXAMPLE.options.map((o) => `<button type="button" class="ex-opt" data-id="${o.id}">${o.text}</button>`).join('');
 
   function solve(animate) {
@@ -72,7 +73,7 @@
     section.classList.add('is-solved');
     if (!animate) section.classList.add('no-anim');
     badge.hidden = false;
-    box.querySelectorAll('.ex-opt').forEach((b) => { b.disabled = true; b.classList.remove('is-wrong'); b.classList.toggle('is-right', b.dataset.id === right.id); });
+    box.querySelectorAll('.ex-opt').forEach((b) => { b.disabled = true; b.classList.toggle('is-right', b.dataset.id === right.id); });
   }
 
   box.addEventListener('click', (e) => {
@@ -81,15 +82,22 @@
     const opt = REFRESH_EXAMPLE.options.find((o) => o.id === btn.dataset.id);
     const correct = opt.id === REFRESH_EXAMPLE.answer;
     Scorm.recordAnswer(REFRESH_EXAMPLE.scormId, opt.text, correct); // first answer only
+    tries++;
     if (correct) {
       solve(true);
       showFeedback(feedback, 'correct', 'פעולה אחת, עם שעה, ועם מרווח עד הביקור. ככה אבי יודע במה להתחיל.');
+      Progress.complete('example');
+    } else if (tries >= 2) {
+      // Second miss: show the right task with the reason, then move on
+      solve(true);
+      showFeedback(feedback, 'wrong', `${opt.why} הנכון: לשבץ טכנאי עד 15:30 ולעדכן את רונית.`);
       Progress.complete('example');
     } else {
       btn.classList.remove('is-wrong');
       void btn.offsetWidth;
       btn.classList.add('is-wrong');
-      showFeedback(feedback, 'wrong', opt.why);
+      btn.disabled = true;
+      showFeedback(feedback, 'wrong', `${opt.why} נסו עוד פעם אחת.`);
     }
   });
 
