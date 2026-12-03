@@ -1083,3 +1083,7 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 [data-theme="dark"] .note-count { filter: brightness(1.9); }
 .hero--v3 .hero-title .ht-1 { color: var(--heading); }
 .hero--v3 .hero-title .ht-2 { color: transparent; }
+
+/* sorting: the cases are dragged, not selected as text */
+#practice .board, .sort-card, .sort-ghost { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sort-card * { -webkit-user-drag: none; }
