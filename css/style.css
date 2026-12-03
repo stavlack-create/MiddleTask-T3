@@ -1129,3 +1129,25 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 .is-solved .tl-gap { opacity: .55; }
 @media (max-width: 900px) { #example .ex-layout { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .tl-row { grid-template-columns: 52px 30px 1fr; } .tl::before { right: 66px; } .tl-time { font-size: 17px; } }
+
+/* ---- Overview as a tree: opening → two paths → shared sheet + finale ---- */
+.ov-tree { display: grid; gap: 0; }
+.ov-trunk { display: grid; gap: 24px; width: min(560px, 100%); margin-inline: auto; }
+.ov-split, .ov-merge { position: relative; height: 56px; }
+.ov-split::before, .ov-merge::before { content: ''; position: absolute; left: 50%; width: 2px; height: 28px; background: var(--primary); }
+.ov-split::before { top: 0; } .ov-merge::before { bottom: 0; }
+.ov-split::after, .ov-merge::after { content: ''; position: absolute; left: 25%; right: 25%; height: 28px; border: 2px solid var(--primary); }
+.ov-split::after { bottom: 0; border-bottom: 0; border-radius: 18px 18px 0 0; }
+.ov-merge::after { top: 0; border-top: 0; border-radius: 0 0 18px 18px; }
+.ov-branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
+.ov-branch { border-radius: 22px; padding: 18px; background: var(--surface); border: 2px solid var(--line); }
+.ov-branch--new { border-color: rgba(2, 132, 199, .35); }
+.ov-branch--refresh { border-color: rgba(13, 148, 136, .4); }
+.ov-branch-head { text-align: center; margin-bottom: 16px; }
+.ov-branch-head h3 { margin: 6px 0 0; font-size: 22px; font-weight: 700; color: var(--heading); }
+.ov-branch-head p { margin: 0; font-size: 13px; color: var(--text); }
+.ov-branch-tag { display: inline-block; padding: 4px 14px; border-radius: 999px; background: var(--gradient-cta); color: #fff; font-size: 13px; font-weight: 700; }
+.ov-branch--refresh .ov-branch-tag { background: linear-gradient(135deg, #14B8A6, #0D9488); }
+.ov-branch-list { display: grid; gap: 18px; position: relative; }
+.ov-branch-list > .ov-card + .ov-card::before { content: ''; display: block; width: 2px; height: 18px; margin: -18px auto 0; background: var(--line); }
+@media (max-width: 800px) { .ov-branches { grid-template-columns: 1fr; } .ov-split::after, .ov-merge::after { left: 50%; right: 50%; border-width: 0; } }

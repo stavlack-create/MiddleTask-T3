@@ -258,14 +258,14 @@
     <header class="ov-head">
       <div>
         <h2 class="ov-title" id="ovTitle">כל המסכים</h2>
-        <p class="ov-sub">${SCREENS.length} מסכים · לחצו על מסך כדי לעבור אליו ולערוך</p>
+        <p class="ov-sub">המסכים לפי המסלולים · לחצו על מסך כדי לעבור אליו ולערוך</p>
       </div>
       <div class="ov-actions">
         <button type="button" class="ed-copy js-copy-notes">העתקת הערות <span class="eb-count js-note-count">0</span></button>
         <button type="button" class="btn btn-main" id="ovClose">לעמוד המלא</button>
       </div>
     </header>
-    <ol class="ov-grid" id="ovGrid"></ol>`;
+    <div class="ov-tree" id="ovGrid"></div>`;
   document.body.appendChild(layer);
   const grid = layer.querySelector('#ovGrid');
 
@@ -279,24 +279,71 @@
     copy.querySelectorAll('[aria-live]').forEach((n) => n.removeAttribute('aria-live'));
     copy.querySelectorAll('.reveal').forEach((n) => n.classList.add('in'));
     copy.classList.remove('is-new');
+    copy.classList.add('is-play', 'no-anim'); // timelines and build-ups fully drawn in the thumbnail
     return copy;
+  }
+
+  /* The overview is a tree: the opening, then the two paths side by side
+     (new employees / refresh), then the shared handover sheet and the finale. */
+  const TREE = {
+    top: { id: 'top', label: 'מסך פתיחה', path: null },
+    branches: [
+      { path: 'new', title: 'חדשים במוקד', sub: 'כן, חדשים', screens: CHAPTERS_NEW.filter((c) => c.id !== 'handover') },
+      { path: 'refresh', title: 'כבר עובדים כאן', sub: 'לא, רק ריענון', screens: CHAPTERS_REFRESH.filter((c) => c.id !== 'handover') }
+    ],
+    merge: [{ id: 'handover', label: 'טופס העברה · משותף', path: null }, { id: 'finale', label: 'סיום · משותף', path: null }]
+  };
+
+  function card(s, num, path) {
+    const el = document.createElement('div');
+    el.className = 'ov-card';
+    el.innerHTML = `
+      <button type="button" class="ov-open" data-id="${s.id}" data-path="${path || ''}" aria-label="מעבר למסך: ${s.label}">
+        <span class="ov-thumb"><span class="ov-canvas" inert></span></span>
+        <span class="ov-meta">${num ? `<span class="ov-num">${num}</span>` : ''}<span class="ov-name">${s.label}</span>${(notes[s.id] || '').trim() ? '<span class="ov-has-note">יש הערה</span>' : ''}<span class="ov-go">מעבר ועריכה ${icon('i-arrow')}</span></span>
+      </button>`;
+    const canvas = el.querySelector('.ov-canvas');
+    canvas.style.width = `${BASE_W}px`;
+    canvas.appendChild(cloneScreen(s.id));
+    return el;
   }
 
   function buildOverview() {
     grid.innerHTML = '';
-    SCREENS.forEach((s, i) => {
-      const li = document.createElement('li');
-      li.className = 'ov-card';
-      li.innerHTML = `
-        <button type="button" class="ov-open" data-id="${s.id}" aria-label="מעבר למסך: ${s.label}">
-          <span class="ov-thumb"><span class="ov-canvas" inert></span></span>
-          <span class="ov-meta"><span class="ov-num">${i + 1}</span><span class="ov-name">${s.label.replace(/^\d+\.\s*/, '')}</span>${(notes[s.id] || '').trim() ? '<span class="ov-has-note">יש הערה</span>' : ''}<span class="ov-go">מעבר ועריכה ${icon('i-arrow')}</span></span>
-        </button>`;
-      const canvas = li.querySelector('.ov-canvas');
-      canvas.style.width = `${BASE_W}px`;
-      canvas.appendChild(cloneScreen(s.id));
-      grid.appendChild(li);
+    const top = document.createElement('div');
+    top.className = 'ov-trunk';
+    top.appendChild(card(TREE.top));
+    grid.appendChild(top);
+
+    const split = document.createElement('div');
+    split.className = 'ov-split';
+    split.setAttribute('aria-hidden', 'true');
+    grid.appendChild(split);
+
+    const branches = document.createElement('div');
+    branches.className = 'ov-branches';
+    TREE.branches.forEach((br) => {
+      const col = document.createElement('section');
+      col.className = `ov-branch ov-branch--${br.path}`;
+      col.setAttribute('aria-label', `מסלול: ${br.title}`);
+      col.innerHTML = `<header class="ov-branch-head"><span class="ov-branch-tag">${br.sub}</span><h3>${br.title}</h3><p>${br.screens.length + 1} פרקים</p></header>`;
+      const list = document.createElement('div');
+      list.className = 'ov-branch-list';
+      br.screens.forEach((s, i) => list.appendChild(card(s, i + 1, br.path)));
+      col.appendChild(list);
+      branches.appendChild(col);
     });
+    grid.appendChild(branches);
+
+    const merge = document.createElement('div');
+    merge.className = 'ov-merge';
+    merge.setAttribute('aria-hidden', 'true');
+    grid.appendChild(merge);
+
+    const tail = document.createElement('div');
+    tail.className = 'ov-trunk';
+    TREE.merge.forEach((s) => tail.appendChild(card(s)));
+    grid.appendChild(tail);
     fit();
   }
 
@@ -306,7 +353,7 @@
       const canvas = card.querySelector('.ov-canvas');
       const scale = thumb.clientWidth / BASE_W;
       canvas.style.transform = `scale(${scale})`;
-      thumb.style.height = `${Math.min(canvas.scrollHeight, 1300) * scale}px`;
+      thumb.style.height = `${Math.min(canvas.scrollHeight, 1000) * scale}px`;
     });
   }
   window.addEventListener('resize', () => { if (!layer.hidden) fit(); });
@@ -337,8 +384,27 @@
   layer.querySelector('#ovClose').addEventListener('click', () => closeOverview());
   grid.addEventListener('click', (e) => {
     const b = e.target.closest('.ov-open');
-    if (b) closeOverview(b.dataset.id);
+    if (!b) return;
+    // A screen of the other path: switch the editor to that path, then jump to it
+    if (b.dataset.path && b.dataset.path !== Progress.path) {
+      try {
+        localStorage.setItem('kishurim-editor-path', b.dataset.path);
+        sessionStorage.setItem('kishurim-editor-jump', b.dataset.id);
+      } catch (err) { /* storage blocked */ }
+      history.replaceState(null, '', '#editor');
+      window.location.reload();
+      return;
+    }
+    closeOverview(b.dataset.id);
   });
+  // After switching path from the overview: go to the screen that was clicked
+  try {
+    const target = sessionStorage.getItem('kishurim-editor-jump');
+    if (target) {
+      sessionStorage.removeItem('kishurim-editor-jump');
+      window.addEventListener('load', () => setTimeout(() => { jump.value = target; jump.dispatchEvent(new Event('change')); }, 300));
+    }
+  } catch (err) { /* storage blocked */ }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !layer.hidden) closeOverview(); });
 
   if (location.hash === '#overview') {
