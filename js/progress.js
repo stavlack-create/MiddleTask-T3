@@ -150,7 +150,7 @@ const Progress = (function () {
     // After submitting: the score that was sent (see submit.js)
     const sub = Scorm.submitted;
     const box = document.getElementById('finaleScore');
-    box.textContent = sub ? `הציון שלך: ${sub.score} מתוך 100 · ${sub.status === 'passed' ? 'עברת' : 'לא עברת (ציון מעבר 80)'}` : '';
+    box.textContent = sub ? `הציון שלך: ${sub.score} מתוך 100 · ${sub.status === 'passed' ? 'עברת' : `לא עברת (ציון מעבר ${Scorm.passingScore})`}` : '';
     box.hidden = !sub;
   }
 
