@@ -116,6 +116,31 @@
     refresh();
   });
 
+  /* Reset the lomda (editor mode only – learners never see it).
+     Clears the progress kept in this browser (path, chapters, answers,
+     descriptions, submit) and opens the lomda from the start, outside editor mode.
+     Two clicks: the first arms the button, so it is not pressed by mistake. */
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.className = 'eb-btn eb-btn--ghost';
+  resetBtn.textContent = 'איפוס הלומדה';
+  bar.insertBefore(resetBtn, bar.querySelector('#ebExit'));
+  let resetArmed = false;
+  resetBtn.addEventListener('click', () => {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = 'לאפס את כל ההתקדמות? לחצו שוב';
+      setTimeout(() => { resetArmed = false; resetBtn.textContent = 'איפוס הלומדה'; }, 3000);
+      return;
+    }
+    try {
+      Object.keys(localStorage).filter((k) => k.startsWith('kishurim-lomda')).forEach((k) => localStorage.removeItem(k));
+    } catch (e) { /* storage blocked */ }
+    history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+    window.location.reload();
+  });
+
   bar.querySelector('#ebExit').addEventListener('click', () => {
     history.replaceState(null, '', location.pathname + location.search);
     window.location.reload();
