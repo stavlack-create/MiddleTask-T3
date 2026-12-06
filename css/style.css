@@ -471,7 +471,7 @@ main { display: grid; gap: 0; padding-bottom: 24px; }
 .sort-to:hover { border-color: var(--primary); background: var(--primary-soft); }
 #sortReset { margin-top: 20px; }
 .sort-actions { display: none; }
-.sort-count, .lane-drop { display: none; }
+.sort-count, .lane-drop, .m-dock-title { display: none; }
 
 /* ==========================================================
    5 · SIMULATOR
@@ -1274,3 +1274,41 @@ textarea.fp-input { min-height: 150px; resize: none; line-height: 1.6; }
 .fp-actions .btn-main { flex: 1; }
 body.has-field-pop { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .fp-scrim, .fp-card { transition: none; } }
+
+/* ==========================================================
+   Mobile: five M's – the M buttons dock to the bottom while the
+   record is in view; summary – the flip cards become a deck
+   (desktop layout is unchanged)
+   ========================================================== */
+@media (max-width: 760px) {
+  .rec-frame { padding: 28px 12px 12px; }
+  .rec-frame::before { border-radius: 90px 90px 22px 22px; }
+  .rec-frame::after { border-radius: 96px 96px 26px 26px; inset: -6px; }
+  .rec-card { padding: 18px; }
+  body.m-docked .m-dock { position: fixed; z-index: 900; inset-inline: 0; bottom: 0; padding: 10px 10px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -10px 30px rgba(15, 23, 42, .14); animation: dockIn .3s var(--ease) both; }
+  body.m-docked .m-dock-title { display: block; margin: 0 0 8px; text-align: center; font-size: 15px; font-weight: 600; color: var(--heading); }
+  body.m-docked .mlist { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0; }
+  body.m-docked .mlist li { display: contents; }
+  body.m-docked .m-row { justify-content: center; height: 52px; padding: 0; border-radius: 14px; box-shadow: none; }
+  body.m-docked .m-row .m-word { background: transparent; min-width: 0; font-size: 16px; }
+  body.m-docked .m-row[aria-pressed="true"] .m-word { color: #fff; background: transparent; }
+  body.m-docked .m-q { display: none; }
+  body.m-docked #record { padding-bottom: 140px; }
+
+  /* summary deck */
+  .flips { display: block; position: relative; height: 340px; margin-top: 8px; }
+  .flips .flip { position: absolute; inset: 0; height: auto; transition: transform .4s var(--ease), opacity .3s; }
+  .flips .flip[data-deck="0"] { z-index: 3; }
+  .flips .flip[data-deck="1"] { z-index: 2; transform: translateY(16px) scale(.94); opacity: .7; pointer-events: none; }
+  .flips .flip[data-deck="2"] { z-index: 1; transform: translateY(32px) scale(.88); opacity: .4; pointer-events: none; }
+  .flips .flip[data-deck="gone"] { z-index: 0; transform: translateX(-110%) rotate(-6deg); opacity: 0; pointer-events: none; }
+  .flips .flip[data-deck="1"] .flip-front, .flips .flip[data-deck="2"] .flip-front { box-shadow: 0 10px 24px rgba(15, 23, 42, .10); }
+  .flips .flip-back[role="button"] { cursor: pointer; }
+  .flips .flip-back[role="button"] { padding-bottom: 64px; }
+  .flips .flip-back[role="button"]::after { content: 'הקישו לקלף הבא'; position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--ink-accent); background: var(--primary-soft); border-radius: 999px; padding: 6px 14px; }
+  .sum-next { margin-top: 56px; }
+}
+@keyframes dockIn { from { transform: translateY(100%); } }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .flips .flip, body.m-docked .m-dock { transition: none; animation: none; }
+}

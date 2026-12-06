@@ -8,6 +8,8 @@
       first). Each card flips on click and its back (with a small
       title) builds up. The next card to open is marked. When all
       three are open a "next" button appears; it completes the chapter.
+      Mobile: the cards become a deck – one big card at a time; a tap
+      flips it, another tap on its back brings the next card.
    2. example – Ronit's case on a time line (09:10 → now 15:00 →
       ? → 16:00 visit). The learner picks what Avi must do and by
       when (four plausible options); the right one fills the gap. The first
@@ -34,7 +36,8 @@
     front.setAttribute('aria-expanded', 'true');
     front.tabIndex = -1;
     const { open, next } = sync();
-    if (next) next.querySelector('.flip-front').focus({ preventScroll: true });
+    if (deckMode()) flip.querySelector('.flip-back').focus({ preventScroll: true }); // stays on top until tapped
+    else if (next) next.querySelector('.flip-front').focus({ preventScroll: true });
     // All three are open: the learner moves on when ready (no automatic jump)
     if (open === flips.length && !Progress.isDone('summary')) {
       nextBox.hidden = false;
@@ -51,9 +54,43 @@
 
   flips.forEach((f) => f.querySelector('.flip-front').addEventListener('click', () => openFlip(f)));
 
+  // ---- Mobile deck ----
+  const narrow = window.matchMedia('(max-width: 760px)');
+  const deckMode = () => narrow.matches;
+  let top = 0;
+  function renderDeck() {
+    flips.forEach((f, i) => {
+      const pos = i - top; // 0 = on top, 1 and 2 = under it
+      f.dataset.deck = pos < 0 ? 'gone' : String(Math.min(pos, 2));
+      const back = f.querySelector('.flip-back');
+      const canNext = deckMode() && i === top && f.classList.contains('is-open') && i < flips.length - 1;
+      back.tabIndex = canNext ? 0 : -1;
+      if (canNext) { back.setAttribute('role', 'button'); back.setAttribute('aria-label', `${back.querySelector('.flip-cap').textContent}. לקלף הבא`); }
+      else { back.removeAttribute('role'); back.removeAttribute('aria-label'); }
+    });
+  }
+  function nextCard(f) {
+    const i = flips.indexOf(f);
+    if (!deckMode() || i !== top || !f.classList.contains('is-open') || i >= flips.length - 1) return;
+    top = i + 1;
+    renderDeck();
+    flips[top].querySelector('.flip-front').focus({ preventScroll: true });
+  }
+  flips.forEach((f) => {
+    const back = f.querySelector('.flip-back');
+    back.addEventListener('click', () => nextCard(f));
+    back.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); nextCard(f); } });
+    f.querySelector('.flip-front').addEventListener('click', () => setTimeout(renderDeck, 0));
+  });
+  narrow.addEventListener('change', renderDeck);
+
   // Coming back (or editor mode): the cards are already open
-  if (Progress.isDone('summary')) flips.forEach((f) => { f.classList.add('is-open', 'no-anim'); f.querySelector('.flip-front').setAttribute('aria-expanded', 'true'); f.querySelector('.flip-front').tabIndex = -1; });
+  if (Progress.isDone('summary')) {
+    flips.forEach((f) => { f.classList.add('is-open', 'no-anim'); f.querySelector('.flip-front').setAttribute('aria-expanded', 'true'); f.querySelector('.flip-front').tabIndex = -1; });
+    top = flips.length - 1;
+  }
   sync();
+  renderDeck();
 })();
 
 (function initExample() {

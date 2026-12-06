@@ -4,6 +4,8 @@
    When the record is complete, a short drill opens:
    find the missing M, one record at a time. Two tries per
    record; after that the answer is shown and the learner moves on.
+   Mobile: while the record is on screen, the five M buttons sit in
+   a bar at the bottom of the screen (thumb zone), right under it.
    ========================================================== */
 (function initFiveM() {
   const list = document.getElementById('mList');
@@ -60,6 +62,19 @@
     document.getElementById(`rf-${m}`).classList.toggle('is-filled', added.has(m));
     renderStatus();
   });
+
+  // ---- Mobile: the M buttons dock to the bottom while the record is in view ----
+  const narrow = window.matchMedia('(max-width: 760px)');
+  const recCard = document.querySelector('#record .rec-card');
+  let recInView = false;
+  function syncDock() {
+    const on = narrow.matches && recInView && !document.getElementById('record').hidden;
+    document.body.classList.toggle('m-docked', on);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => { recInView = entries[0].isIntersecting; syncDock(); }, { threshold: 0.25 }).observe(recCard);
+  }
+  narrow.addEventListener('change', syncDock);
 
   // ---- Drill: one record at a time ----
   function renderDrill() {
