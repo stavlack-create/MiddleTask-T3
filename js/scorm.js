@@ -28,9 +28,9 @@
    ========================================================== */
 const Scorm = (function () {
   const scorm = (window.pipwerks && window.pipwerks.SCORM) || null;
-  // Passing score per path: new learners 80 (11 of 13), refresh 60 (3 of 5, two mistakes allowed)
-  const PASSING_SCORES = { new: 80, refresh: 60 };
-  function passingScore() { return PASSING_SCORES[getState('path', 'new')] || 80; }
+  // Passing score, the same for both paths: new 10 of 13, refresh 4 of 5
+  const PASSING_SCORE = 70;
+  function passingScore() { return PASSING_SCORE; }
   const SUSPEND_LIMIT = 4096; // SCORM 1.2 max length of cmi.suspend_data
   const startedAt = Date.now();
   let connected = false;

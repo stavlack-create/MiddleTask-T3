@@ -18,20 +18,23 @@ const PATHS = {
 };
 
 /* Chapters of each path – used by the progress bar and navigation */
+/* The story video opens both paths */
+const STORY_CHAPTER = { id: 'story', num: '01', label: 'פתיחה', hint: 'צפו בסרטון עד הסוף.' };
 const CHAPTERS_NEW = [
-  { id: 'story', num: '01', label: 'פתיחה', hint: 'צפו ביומן המשמרת עד הסוף.' },
+  STORY_CHAPTER,
   { id: 'states', num: '02', label: 'מצבי הפניות', hint: 'הזיזו את השעון של הפנייה עד סוף היום.' },
   { id: 'record', num: '03', label: 'חמשת הממים', hint: 'השלימו את הרשומה (5/5) ומצאו את המ\' החסר בשלוש הרשומות.' },
   { id: 'practice', num: '04', label: 'מיון פניות', hint: 'מיינו את כל שש הפניות למקום הנכון.' },
   { id: 'handover', num: '05', label: 'טופס העברה', hint: 'מלאו דף העברה שעובר את הבדיקה.' }
 ];
 const CHAPTERS_REFRESH = [
-  { id: 'summary', num: '01', label: 'עקרונות חשובים', hint: 'פתחו את שלושת הכרטיסים.' },
-  { id: 'example', num: '02', label: 'דוגמה', hint: 'בחרו מה אבי צריך לעשות עם רונית.' },
-  { id: 'handover', num: '03', label: 'טופס העברה', hint: 'מלאו דף העברה שעובר את הבדיקה.' }
+  STORY_CHAPTER,
+  { id: 'summary', num: '02', label: 'עקרונות חשובים', hint: 'פתחו את שלושת הכרטיסים.' },
+  { id: 'example', num: '03', label: 'דוגמה', hint: 'בחרו מה אבי צריך לעשות עם רונית.' },
+  { id: 'handover', num: '04', label: 'טופס העברה', hint: 'מלאו דף העברה שעובר את הבדיקה.' }
 ];
 /* Editor / overview mode shows every screen of both paths */
-const CHAPTERS_ALL = [CHAPTERS_REFRESH[0], CHAPTERS_REFRESH[1], ...CHAPTERS_NEW];
+const CHAPTERS_ALL = [STORY_CHAPTER, CHAPTERS_REFRESH[1], CHAPTERS_REFRESH[2], ...CHAPTERS_NEW.slice(1)];
 function chaptersFor(path) {
   return path === 'refresh' ? CHAPTERS_REFRESH : path === 'new' ? CHAPTERS_NEW : [];
 }

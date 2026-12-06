@@ -283,13 +283,14 @@
     return copy;
   }
 
-  /* The overview is a tree: the opening, then the two paths side by side
-     (new employees / refresh), then the shared handover sheet and the finale. */
+  /* The overview is a tree: the opening and the story video (shared), then the two
+     paths side by side (new employees / refresh), then the shared handover sheet and the finale. */
+  const SHARED = ['story', 'handover'];
   const TREE = {
-    top: { id: 'top', label: 'מסך פתיחה', path: null },
+    top: [{ id: 'top', label: 'מסך פתיחה', path: null }, { id: 'story', label: 'סרטון פתיחה · משותף', path: null }],
     branches: [
-      { path: 'new', title: 'חדשים במוקד', sub: 'כן, חדשים', screens: CHAPTERS_NEW.filter((c) => c.id !== 'handover') },
-      { path: 'refresh', title: 'כבר עובדים כאן', sub: 'לא, רק ריענון', screens: CHAPTERS_REFRESH.filter((c) => c.id !== 'handover') }
+      { path: 'new', title: 'חדשים במוקד', sub: 'כן, חדשים', screens: CHAPTERS_NEW.filter((c) => !SHARED.includes(c.id)) },
+      { path: 'refresh', title: 'כבר עובדים כאן', sub: 'לא, רק ריענון', screens: CHAPTERS_REFRESH.filter((c) => !SHARED.includes(c.id)) }
     ],
     merge: [{ id: 'handover', label: 'טופס העברה · משותף', path: null }, { id: 'finale', label: 'סיום · משותף', path: null }]
   };
@@ -312,7 +313,7 @@
     grid.innerHTML = '';
     const top = document.createElement('div');
     top.className = 'ov-trunk';
-    top.appendChild(card(TREE.top));
+    TREE.top.forEach((s) => top.appendChild(card(s)));
     grid.appendChild(top);
 
     const split = document.createElement('div');
@@ -326,10 +327,10 @@
       const col = document.createElement('section');
       col.className = `ov-branch ov-branch--${br.path}`;
       col.setAttribute('aria-label', `מסלול: ${br.title}`);
-      col.innerHTML = `<header class="ov-branch-head"><span class="ov-branch-tag">${br.sub}</span><h3>${br.title}</h3><p>${br.screens.length + 1} פרקים</p></header>`;
+      col.innerHTML = `<header class="ov-branch-head"><span class="ov-branch-tag">${br.sub}</span><h3>${br.title}</h3><p>${br.screens.length + SHARED.length} פרקים</p></header>`;
       const list = document.createElement('div');
       list.className = 'ov-branch-list';
-      br.screens.forEach((s, i) => list.appendChild(card(s, i + 1, br.path)));
+      br.screens.forEach((s, i) => list.appendChild(card(s, i + 2, br.path))); // chapter 1 is the shared story
       col.appendChild(list);
       branches.appendChild(col);
     });

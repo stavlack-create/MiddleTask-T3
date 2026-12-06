@@ -13,17 +13,6 @@
 const Progress = (function () {
   const KEY = 'kishurim-lomda-progress';
   const KEY_INTRO = 'kishurim-lomda-intro';
-  const DONE_TEXT = {
-    story: 'ראיתם מה קורה כשפרט אחד לא עובר. עכשיו נלמד איך מונעים את זה.',
-    states: 'דחוף, פתוח או הסתיים, והמצב תלוי בשעה.',
-    summary: 'מצב, חמשת הממים, ומה קודם. עכשיו לדוגמה מהיום.',
-    example: 'משימה עם שעה היא מה שהופך פנייה לדחופה.',
-    record: 'מי, מה, מצב, מתי, משימה. הרשומה עונה על הכול.',
-    practice: 'סיימתם את המיון. בכל פנייה מופיע ההסבר למצב הנכון.',
-    sim: 'עברתם ארבעה רגעים אמיתיים מהמוקד.',
-    handover: 'הדף ברור, ואבי יודע במה להתחיל ועד מתי.',
-    quiz: 'סיימתם את הלומדה.'
-  };
   // Time to read the feedback before the next part opens (longer where the result matters)
   const REVEAL_DELAY = { practice: 5500, record: 3500, example: 4000, handover: 3500 };
   const REVEAL_DEFAULT = 2800;
@@ -85,7 +74,11 @@ const Progress = (function () {
       if (on) {
         b.setAttribute('aria-current', 'step');
         const list = b.closest('.steps');
-        if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: b.offsetLeft - (list.clientWidth - b.offsetWidth) / 2, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+        if (list.scrollWidth > list.clientWidth) {
+          // Center the current step; measured on screen so it works in RTL too
+          const br = b.getBoundingClientRect(), lr = list.getBoundingClientRect();
+          list.scrollBy({ left: (br.left + br.width / 2) - (lr.left + lr.width / 2), behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+        }
       } else b.removeAttribute('aria-current');
     });
   }
@@ -98,14 +91,6 @@ const Progress = (function () {
       });
     }, { rootMargin: '-45% 0px -50% 0px' });
     ['top', ...ALL_IDS, 'finale'].forEach((id) => io.observe(document.getElementById(id)));
-  }
-
-  /* Short "done" line at the end of a chapter (no button) */
-  function renderDone(id) {
-    const box = document.querySelector(`#${id} .ch-done`);
-    if (!box || id === 'quiz') return;
-    box.innerHTML = `<span class="done-mark">${icon('i-check')}</span><p>${DONE_TEXT[id]}</p>`;
-    box.hidden = false;
   }
 
   function toast(text) {
@@ -173,7 +158,6 @@ const Progress = (function () {
     done.add(id);
     write(KEY, [...done]);
     Scorm.setLocation(nextOpenId());
-    renderDone(id);
     renderSteps();
     const i = ids.indexOf(id);
     toast(i < ids.length - 1 ? `פרק ${i + 1} הושלם` : 'הלומדה הושלמה');
@@ -196,7 +180,7 @@ const Progress = (function () {
   function completeIntro(p) {
     const first = () => ids[0];
     if (EDITOR) {
-      setTimeout(() => { scrollTo(p === 'refresh' ? 'summary' : 'story'); if (p !== 'refresh') document.dispatchEvent(new CustomEvent('lomda:storyStart')); }, 1200);
+      setTimeout(() => { scrollTo('story'); document.dispatchEvent(new CustomEvent('lomda:storyStart')); }, 1200);
       return;
     }
     if (intro) return;
@@ -213,17 +197,42 @@ const Progress = (function () {
     }, 1500);
   }
 
+  /* Mobile: the chapter list opens as a hamburger menu */
+  const topbar = document.querySelector('.topbar');
+  const navToggle = document.getElementById('navToggle');
+  const navScrim = document.getElementById('navScrim');
+  function setMenu(open) {
+    if (!navToggle || topbar.classList.contains('is-open') === open) return;
+    topbar.classList.toggle('is-open', open);
+    navScrim.classList.toggle('is-on', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-label', open ? 'סגירת תפריט הפרקים' : 'תפריט הפרקים');
+    if (open) {
+      const target = document.querySelector('#steps .step.is-current') || document.querySelector('#steps .step:not(:disabled)');
+      if (target) setTimeout(() => target.focus(), 50);
+    }
+  }
+  function initMenu() {
+    if (!navToggle) return;
+    navToggle.addEventListener('click', () => setMenu(!topbar.classList.contains('is-open')));
+    navScrim.addEventListener('click', () => setMenu(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && topbar.classList.contains('is-open')) { setMenu(false); navToggle.focus(); }
+    });
+    window.matchMedia('(min-width: 761px)').addEventListener('change', (m) => { if (m.matches) setMenu(false); });
+  }
+
   function init() {
     // Inside the LMS the editor views are off, so their footer links are hidden too
     if (inLms) document.querySelectorAll('.footer-editor').forEach((a) => { a.hidden = true; });
-    done.forEach(renderDone);
     revealOpen(false);
     renderSteps();
     watchSections();
     document.addEventListener('click', (e) => {
       const b = e.target.closest('[data-go]');
-      if (b && !b.disabled) go(b.dataset.go);
+      if (b && !b.disabled) { setMenu(false); go(b.dataset.go); }
     });
+    initMenu();
     window.addEventListener('hashchange', () => window.location.reload());
     document.querySelectorAll('.js-reset').forEach((b) => b.addEventListener('click', () => {
       try {

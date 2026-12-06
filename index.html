@@ -193,8 +193,15 @@
 <header class="topbar">
   <a class="topbar-logo" href="#top"><img class="logo-on-light" src="assets/logo-dark.svg" alt="קישורים – מרכז תפעול" width="118" height="32"><img class="logo-on-dark" src="assets/logo.svg" alt="" width="118" height="32"></a>
   <ol class="steps" id="steps" aria-label="התקדמות בלומדה"></ol>
-  <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="מצב כהה"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+  <div class="topbar-actions">
+    <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="מצב כהה"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <!-- Mobile only: opens the chapter list as a menu -->
+    <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="steps" aria-label="תפריט הפרקים">
+      <span class="nav-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </div>
 </header>
+<div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
 <!-- ===== HERO: Noa greets, the learner picks a path, then answers the call ===== -->
 <section class="hero hero--v3" id="top" aria-labelledby="hero-title">
@@ -248,7 +255,36 @@
 
 <main id="main">
 
-  <!-- ===== Refresh path, 1: the key principles as three flip cards ===== -->
+  <!-- ===== 1 (both paths): story – the case video ===== -->
+  <div class="ch-sep" data-for="story" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-phone-c"/></svg> <span class="ch-sep-label">פרק 1 מתוך 5 · פתיחה</span></span></div>
+  <section class="ch ch--story" id="story" aria-labelledby="story-title" hidden>
+    <div class="wrap wrap--wide">
+      <header class="ch-head ch-head--center">
+        <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-phone"/></svg></span>
+        <h2 class="ch-title" id="story-title" tabindex="-1">המשמרת נגמרה<br><span>אך הפנייה לא טופלה</span></h2>
+      </header>
+
+      <figure class="story-video" id="stage">
+        <video id="storyVideo" controls playsinline preload="metadata" poster="assets/img/story-poster.jpg" aria-label="סרטון: המשמרת נגמרה, אך הפנייה לא טופלה">
+          <source src="assets/video/story.mp4" type="video/mp4">
+          הדפדפן לא מצליח להציג את הסרטון.
+        </video>
+        <button type="button" class="sv-play" id="storyPlay" aria-label="הפעלת הסרטון">
+          <span class="sv-play-ic" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span>
+        </button>
+      </figure>
+
+      <div class="moral is-waiting" id="storyMoral" tabindex="-1">
+        <span class="moral-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
+        <div>
+          <p class="moral-main" id="storyMoralMain">לא טעיתי בעבודה. רק שכחתי להעביר פרט אחד.</p>
+          <p class="moral-sub" id="storyMoralSub">בלומדה הזו נלמד איך זה לא קורה אצלנו.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Refresh path, 2: the key principles as three flip cards ===== -->
   <div class="ch-sep" data-for="summary" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-refresh"/></svg> <span class="ch-sep-label">פרק 1 מתוך 3 · עקרונות חשובים</span></span></div>
   <section class="ch" id="summary" aria-labelledby="summary-title" hidden>
     <div class="wrap">
@@ -298,11 +334,10 @@
       <div class="sum-next" id="sumNext" hidden>
         <button type="button" class="btn btn-main btn-lg" id="sumNextBtn">לדוגמה מהיום <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       </div>
-      <div class="ch-done" hidden></div>
     </div>
   </section>
 
-  <!-- ===== Refresh path, 2: one focused example (Ronit) ===== -->
+  <!-- ===== Refresh path, 3: one focused example (Ronit) ===== -->
   <div class="ch-sep" data-for="example" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-clock"/></svg> <span class="ch-sep-label">פרק 2 מתוך 3 · דוגמה</span></span></div>
   <section class="ch ch--tint" id="example" aria-labelledby="example-title" hidden>
     <div class="wrap">
@@ -328,33 +363,6 @@
           <p class="tl-gap"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> נשארה שעה עד הביקור, ואין עדיין טכנאי</p>
         </div>
       </div>
-      <div class="ch-done" hidden></div>
-    </div>
-  </section>
-
-  <!-- ===== 1: story – animated call-center stage ===== -->
-  <div class="ch-sep" data-for="story" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-phone-c"/></svg> <span class="ch-sep-label">פרק 1 מתוך 5 · פתיחה</span></span></div>
-  <section class="ch ch--story" id="story" aria-labelledby="story-title" hidden>
-    <div class="wrap wrap--wide">
-      <header class="ch-head ch-head--center">
-        <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-phone"/></svg></span>
-        <h2 class="ch-title" id="story-title" tabindex="-1">המשמרת נגמרה<br><span>אך הפנייה לא טופלה</span></h2>
-      </header>
-
-      <div class="stage-placeholder" id="stage" role="img" aria-label="מקום לאנימציה של סיפור המקרה">
-        <span class="sp-icon" aria-hidden="true"><svg class="ic"><use href="#i-play"/></svg></span>
-        <p class="sp-title">כאן תשובץ האנימציה של סיפור המקרה</p>
-        <p class="sp-sub">אזור שמור · 16:9</p>
-      </div>
-
-      <div class="moral" id="storyMoral" tabindex="-1">
-        <span class="moral-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
-        <div>
-          <p class="moral-main" id="storyMoralMain">לא טעיתי בעבודה. רק שכחתי להעביר פרט אחד.</p>
-          <p class="moral-sub" id="storyMoralSub">בלומדה הזו נלמד איך זה לא קורה אצלנו.</p>
-        </div>
-      </div>
-      <div class="ch-done" hidden></div>
     </div>
   </section>
 
@@ -388,7 +396,6 @@
           <div class="life-ticks" id="lifeTicks" role="group" aria-label="שעות ביום של הפנייה"></div>
         </div>
       </div>
-      <div class="ch-done" hidden></div>
     </div>
   </section>
 
@@ -421,7 +428,6 @@
         <p class="drill-lead">קראו כל רשומה ובחרו את המ' שחסר בה.</p>
         <div id="drillItem"></div>
       </div>
-      <div class="ch-done" hidden></div>
     </div>
   </section>
 
@@ -444,7 +450,6 @@
         <p class="visually-hidden" id="sortLive" aria-live="assertive"></p>
         <button type="button" class="btn-text" id="sortReset"><svg class="ic" aria-hidden="true"><use href="#i-refresh"/></svg> התחלה מחדש</button>
       </div>
-      <div class="ch-done" hidden></div>
     </div>
   </section>
 
@@ -551,7 +556,6 @@
           </div>
         </div>
       </div>
-      <div class="ch-done" hidden></div>
     </div>
   </section>
 

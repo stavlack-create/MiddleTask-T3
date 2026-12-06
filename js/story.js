@@ -1,29 +1,66 @@
 /* ==========================================================
-   story.js – Chapter 1 (placeholder version).
-   The animated stage was removed: an empty 16:9 placeholder
-   waits for the case-story animation/video.
-   Completion: once the learner has scrolled to the moral
-   ("לא טעיתי בעבודה...") and it stayed in view ~2.5s, the
-   chapter is completed and the next one opens.
-   When the real animation is added, call
-   Progress.complete('story') when it ends instead.
+   story.js – Chapter 1 (both paths): the case video.
+   - A large play button sits on the poster; the native controls
+     stay available (keyboard, captions, full screen).
+   - When the video ends, Noa's moral is revealed under it and
+     the chapter is completed a moment later.
+   - If the video cannot load, the moral is shown at once and the
+     chapter completes once the moral has been in view ~2.5s.
+   - On resume (chapter already done) and in editor mode the
+     moral is shown right away.
    ========================================================== */
 (function initStory() {
+  const video = document.getElementById('storyVideo');
+  const playBtn = document.getElementById('storyPlay');
+  const stage = document.getElementById('stage');
   const moral = document.getElementById('storyMoral');
-  let timer = null;
+  const MORAL_READ_MS = 2500;
+  let finished = false;
 
-  // After answering the call in the hero, bring the learner to the chapter (already handled by Progress)
-  if (!('IntersectionObserver' in window)) { Progress.complete('story'); return; }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((en) => {
-      if (en.isIntersecting) {
-        timer = setTimeout(() => { Progress.complete('story'); io.disconnect(); }, 2500);
-      } else {
-        clearTimeout(timer);
-      }
-    });
-  }, { threshold: 0.8 });
-  // start watching only once the chapter is on the page
-  const start = () => { if (!document.getElementById('story').hidden) io.observe(moral); else setTimeout(start, 400); };
-  start();
+  function showMoral(focus) {
+    moral.classList.remove('is-waiting');
+    if (focus) {
+      moral.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      moral.focus({ preventScroll: true });
+    }
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    showMoral(true);
+    setTimeout(() => Progress.complete('story'), MORAL_READ_MS);
+  }
+
+  // Fallback without the video: complete after the moral was read
+  function completeWhenMoralSeen() {
+    showMoral(false);
+    if (!('IntersectionObserver' in window)) { Progress.complete('story'); return; }
+    let timer = null;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          timer = setTimeout(() => { Progress.complete('story'); io.disconnect(); }, MORAL_READ_MS);
+        } else {
+          clearTimeout(timer);
+        }
+      });
+    }, { threshold: 0.8 });
+    io.observe(moral);
+  }
+
+  if (Progress.isDone('story')) showMoral(false);
+
+  playBtn.addEventListener('click', () => {
+    const p = video.play();
+    if (p && p.catch) p.catch(() => {});
+  });
+  video.addEventListener('play', () => stage.classList.add('is-playing'));
+  video.addEventListener('pause', () => { if (!video.ended) stage.classList.remove('is-playing'); });
+  video.addEventListener('ended', () => {
+    stage.classList.remove('is-playing');
+    stage.classList.add('is-ended');
+    if (!Progress.isDone('story')) finish(); else showMoral(true);
+  });
+  video.addEventListener('error', completeWhenMoralSeen, { capture: true, once: true }); // <source> errors reach the video in the capture phase
 })();
