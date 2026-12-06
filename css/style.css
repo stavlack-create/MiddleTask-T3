@@ -909,7 +909,7 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 .hero--v3 .hero-title { font-family: 'Heebo', 'Rubik', sans-serif; line-height: 1.04; margin-bottom: 22px; }
 .ht-1 { display: block; font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 300; color: var(--heading); }
 .ht-2 { display: block; font-size: clamp(2.8rem, 5.6vw, 4.9rem); font-weight: 900; letter-spacing: -.02em; padding-bottom: .08em;
-  background: linear-gradient(90deg, #0369A1, #0284C7, #0891B2, #0D9488, #0891B2, #0284C7, #0369A1); background-size: 300% 100%;
+  background: linear-gradient(90deg, #0369A1, #075985, #0E7490, #0F766E, #0E7490, #075985, #0369A1); background-size: 300% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: titleFlow 8s linear infinite; }
 [data-theme="dark"] .ht-2 { background-image: linear-gradient(90deg, #38BDF8, #22D3EE, #2DD4BF, #22D3EE, #38BDF8); }
 @keyframes titleFlow { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
