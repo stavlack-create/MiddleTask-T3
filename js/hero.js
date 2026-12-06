@@ -87,11 +87,15 @@
     setAnswered();
     state.textContent = 'השיחה הסתיימה';
     name.textContent = 'גב\' לוי · טלפון ביתי';
-    ask.textContent = 'ממשיכים מאיפה שעצרתם?';
-    resume.hidden = false;
-    resume.innerHTML = `${Progress.nextOpenId() === 'finale' ? 'לסיכום הלומדה' : 'ממשיכים מאיפה שעצרתם'} ${icon('i-down')}`;
-    resume.addEventListener('click', () => Progress.go(Progress.nextOpenId()));
-    if (!Scorm.reviewMode) welcomeBack();
+    ask.textContent = Scorm.reviewMode ? 'ממשיכים מאיפה שעצרתם?' : 'שמחה שחזרתם!';
+    // The "welcome back" pop-up asks where to go; the plain button is kept only for review mode (no pop-up there)
+    if (Scorm.reviewMode) {
+      resume.hidden = false;
+      resume.innerHTML = `${Progress.nextOpenId() === 'finale' ? 'לסיכום הלומדה' : 'ממשיכים מאיפה שעצרתם'} ${icon('i-down')}`;
+      resume.addEventListener('click', () => Progress.go(Progress.nextOpenId()));
+    } else {
+      welcomeBack();
+    }
   }
 
   /* Pop-up for a returning learner: continue (to the next open chapter)
@@ -150,10 +154,11 @@
       window.scrollTo(0, 0);
       window.location.reload();
     });
-    // Closing without a choice (Esc / outside): stay on the opening, where the "continue" button waits
-    pop.querySelector('.rp-scrim').addEventListener('click', () => close(() => resume.focus()));
+    // Closing without a choice (Esc / outside): stay on the opening; the chapter menu leads on
+    const focusNav = () => { const t = document.getElementById('navToggle'); const cur = document.querySelector('#steps .step.is-current, #steps .step:not(:disabled)'); ((t && t.offsetParent) ? t : cur)?.focus(); };
+    pop.querySelector('.rp-scrim').addEventListener('click', () => close(focusNav));
     pop.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); close(() => resume.focus()); return; }
+      if (e.key === 'Escape') { e.preventDefault(); close(focusNav); return; }
       if (e.key !== 'Tab') return; // focus stays inside the pop-up
       const items = [...card.querySelectorAll('.rp-step:not([hidden]) button')];
       const firstEl = items[0], lastEl = items[items.length - 1];
