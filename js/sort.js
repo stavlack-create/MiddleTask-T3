@@ -129,12 +129,23 @@
     if (!dots) {
       dots = document.createElement('div');
       dots.className = 'res-dots';
-      dots.setAttribute('aria-hidden', 'true');
+      dots.setAttribute('role', 'group');
+      dots.setAttribute('aria-label', 'מעבר בין הפניות');
       zonesWrap.after(dots);
       zonesWrap.addEventListener('scroll', syncResultDots, { passive: true });
+      // a dot brings its case into view (for those who don't swipe)
+      dots.addEventListener('click', (e) => {
+        const dot = e.target.closest('.res-dot');
+        if (!dot) return;
+        const card = zonesWrap.querySelectorAll('.sort-card')[Number(dot.dataset.i)];
+        zonesWrap.scrollBy({ left: card.getBoundingClientRect().left + card.offsetWidth / 2 - (zonesWrap.getBoundingClientRect().left + zonesWrap.clientWidth / 2), behavior: 'smooth' });
+      });
     }
     const cards = [...zonesWrap.querySelectorAll('.sort-card')];
-    dots.innerHTML = cards.map((c) => `<span class="${c.classList.contains('is-correct') ? 'ok' : 'no'}"></span>`).join('');
+    dots.innerHTML = cards.map((c, i) => {
+      const ok = c.classList.contains('is-correct');
+      return `<button type="button" class="res-dot ${ok ? 'ok' : 'no'}" data-i="${i}" aria-label="פנייה ${i + 1}: ${ok ? 'נכון' : 'לא נכון'}"></button>`;
+    }).join('');
     syncResultDots();
   }
   function syncResultDots() {
@@ -144,7 +155,7 @@
     const mid = zonesWrap.getBoundingClientRect().left + zonesWrap.clientWidth / 2;
     let best = 0, d = Infinity;
     cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; best = i; } });
-    [...dots.children].forEach((s, i) => s.classList.toggle('on', i === best));
+    [...dots.children].forEach((s, i) => { s.classList.toggle('on', i === best); s.setAttribute('aria-current', String(i === best)); });
   }
 
   // ---- Buttons ----

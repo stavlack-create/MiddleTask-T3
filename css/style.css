@@ -1231,16 +1231,17 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
   .board.is-revealed .lanes::-webkit-scrollbar { display: none; }
   .board.is-revealed .lane, .board.is-revealed .lane .sort-list { display: contents; }
   .board.is-revealed .lane-title, .board.is-revealed .lane-drop { display: none; }
-  .board.is-revealed .sort-card { flex: 0 0 84%; scroll-snap-align: center; min-height: 190px; margin: 0; align-items: flex-start; }
+  .board.is-revealed .sort-card { flex: 0 0 84%; scroll-snap-align: center; min-height: 190px; margin: 0; align-items: flex-start; touch-action: pan-x pan-y; cursor: default; } /* sorting is over: the row scrolls with the finger */
   .board.is-revealed .sort-grip { display: none; }
   .board.is-revealed .sort-body { display: flex; flex-direction: column; gap: 10px; height: 100%; }
   .board.is-revealed .sort-text { font-size: 16px; }
   .board.is-revealed .sort-result { font-size: 15px; margin-top: auto; }
   .board.is-revealed .sort-body::before { content: 'מיינתם: ' attr(data-placed-label); font-size: 13px; font-weight: 600; color: var(--muted); }
-  .res-dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 4px; }
-  .res-dots span { width: 9px; height: 9px; border-radius: 999px; transition: width .2s; }
-  .res-dots span.ok { background: var(--green); } .res-dots span.no { background: var(--red); }
-  .res-dots span.on { width: 24px; }
+  .res-dots { display: flex; justify-content: center; align-items: center; gap: 2px; margin: 4px 0; }
+  .res-dot { width: 32px; height: 32px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+  .res-dot::after { content: ''; width: 10px; height: 10px; border-radius: 999px; transition: width .2s; }
+  .res-dot.ok::after { background: var(--green); } .res-dot.no::after { background: var(--red); }
+  .res-dot.on::after { width: 24px; }
 }
 
 /* ==========================================================
