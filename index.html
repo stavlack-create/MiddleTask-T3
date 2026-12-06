@@ -47,6 +47,100 @@
   <symbol id="i-phone-c" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#D1FAE5"/><path d="M8.2 6h2.1l1.1 3.1-1.6 1.1a9.4 9.4 0 0 0 4 4l1.1-1.6 3.1 1.1v2.1a1.6 1.6 0 0 1-1.7 1.6A11.6 11.6 0 0 1 6.6 7.7 1.6 1.6 0 0 1 8.2 6" fill="#059669"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 
+  <defs>
+    <!-- 3D icons (chapter headers and flip cards): shared gradients and filters -->
+    <filter id="g3-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="g3-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <radialGradient id="g3-lampR" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFD1D1"/><stop offset=".35" stop-color="#F87171"/><stop offset="1" stop-color="#B91C1C"/></radialGradient>
+    <radialGradient id="g3-lampY" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF1C2"/><stop offset=".35" stop-color="#FBBF24"/><stop offset="1" stop-color="#B45309"/></radialGradient>
+    <radialGradient id="g3-lampG" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#D1FAE5"/><stop offset=".35" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/></radialGradient>
+    <linearGradient id="g3-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#475569"/><stop offset=".5" stop-color="#1E293B"/><stop offset="1" stop-color="#0B1220"/></linearGradient>
+    <linearGradient id="g3-paper" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEBF5"/></linearGradient>
+    <linearGradient id="g3-paperB" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#E6F1F8"/><stop offset="1" stop-color="#B9D3E6"/></linearGradient>
+    <linearGradient id="g3-fold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F8FBFD"/><stop offset="1" stop-color="#A9C6DB"/></linearGradient>
+    <linearGradient id="g3-navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B6BA8"/><stop offset="1" stop-color="#05365A"/></linearGradient>
+    <linearGradient id="g3-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F5F9"/><stop offset=".45" stop-color="#94A3B8"/><stop offset=".55" stop-color="#CBD5E1"/><stop offset="1" stop-color="#64748B"/></linearGradient>
+    <linearGradient id="g3-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F87171"/><stop offset="1" stop-color="#B91C1C"/></linearGradient>
+    <linearGradient id="g3-yel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#C2410C"/></linearGradient>
+    <linearGradient id="g3-grn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/></linearGradient>
+    <linearGradient id="g3-handset" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ADE80"/><stop offset=".5" stop-color="#16A34A"/><stop offset="1" stop-color="#14532D"/></linearGradient>
+    <linearGradient id="g3-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <!-- 3D icon symbols, light from top-left -->
+    <symbol id="i3-lights" viewBox="0 0 96 96">
+      <ellipse cx="50" cy="88" rx="22" ry="4.5" fill="#0F172A" opacity=".28" filter="url(#g3-soft)"/>
+      <rect x="33" y="8" width="34" height="78" rx="14" fill="#0B1220"/>
+      <rect x="29" y="6" width="34" height="78" rx="14" fill="url(#g3-body)"/>
+      <rect x="32" y="9" width="6" height="70" rx="3" fill="#fff" opacity=".12"/>
+      <circle cx="46" cy="25" r="11" fill="#F87171" opacity=".55" filter="url(#g3-glow)"/>
+      <circle cx="46" cy="25" r="9" fill="url(#g3-lampR)"/>
+      <circle cx="46" cy="45" r="9" fill="url(#g3-lampY)" opacity=".9"/>
+      <circle cx="46" cy="65" r="9" fill="url(#g3-lampG)" opacity=".9"/>
+      <ellipse cx="43" cy="21.5" rx="3.6" ry="2.2" fill="#fff" opacity=".75"/>
+      <ellipse cx="43" cy="41.5" rx="3.6" ry="2.2" fill="#fff" opacity=".55"/>
+      <ellipse cx="43" cy="61.5" rx="3.6" ry="2.2" fill="#fff" opacity=".55"/>
+    </symbol>
+
+    <symbol id="i3-doc" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="88" rx="26" ry="4.5" fill="#0F172A" opacity=".25" filter="url(#g3-soft)"/>
+      <g transform="rotate(-9 48 50)"><rect x="24" y="14" width="44" height="64" rx="6" fill="url(#g3-paperB)"/></g>
+      <path d="M26 10h30l16 16v52a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z" fill="#9DBCD2"/>
+      <path d="M24 8h30l16 16v52a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="url(#g3-paper)"/>
+      <path d="M54 8v12a4 4 0 0 0 4 4h12z" fill="url(#g3-fold)"/>
+      <path d="M54 20a4 4 0 0 0 4 4h12l-3 3H58a7 7 0 0 1-7-7z" fill="#0F172A" opacity=".08"/>
+      <rect x="26" y="34" width="9" height="9" rx="3" fill="url(#g3-navy)"/>
+      <rect x="39" y="36" width="22" height="5" rx="2.5" fill="#94B4CA"/>
+      <rect x="26" y="49" width="9" height="9" rx="3" fill="url(#g3-navy)"/>
+      <rect x="39" y="51" width="16" height="5" rx="2.5" fill="#94B4CA"/>
+      <rect x="26" y="64" width="9" height="9" rx="3" fill="url(#g3-yel)"/>
+      <rect x="39" y="66" width="20" height="5" rx="2.5" fill="#FCD34D"/>
+    </symbol>
+
+    <symbol id="i3-sort" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="88" rx="30" ry="4.5" fill="#0F172A" opacity=".25" filter="url(#g3-soft)"/>
+      <!-- three stacked cards, back to front -->
+      <g transform="translate(0 0)">
+        <rect x="22" y="60" width="56" height="20" rx="7" fill="#03543F"/>
+        <rect x="20" y="57" width="56" height="20" rx="7" fill="url(#g3-grn)"/>
+        <rect x="26" y="64" width="22" height="5" rx="2.5" fill="#fff" opacity=".85"/>
+        <rect x="24" y="59" width="48" height="4" rx="2" fill="url(#g3-gloss)" opacity=".6"/>
+      </g>
+      <g>
+        <rect x="22" y="38" width="56" height="20" rx="7" fill="#9A3412"/>
+        <rect x="20" y="35" width="56" height="20" rx="7" fill="url(#g3-yel)"/>
+        <rect x="26" y="42" width="30" height="5" rx="2.5" fill="#fff" opacity=".85"/>
+        <rect x="24" y="37" width="48" height="4" rx="2" fill="url(#g3-gloss)" opacity=".6"/>
+      </g>
+      <g>
+        <rect x="22" y="16" width="56" height="20" rx="7" fill="#7F1D1D"/>
+        <rect x="20" y="13" width="56" height="20" rx="7" fill="url(#g3-red)"/>
+        <rect x="26" y="20" width="36" height="5" rx="2.5" fill="#fff" opacity=".9"/>
+        <rect x="24" y="15" width="48" height="4" rx="2" fill="url(#g3-gloss)" opacity=".6"/>
+      </g>
+      <circle cx="68" cy="23" r="3" fill="#fff"/>
+    </symbol>
+
+    <symbol id="i3-clip" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="89" rx="26" ry="4.5" fill="#0F172A" opacity=".25" filter="url(#g3-soft)"/>
+      <rect x="21" y="15" width="56" height="72" rx="9" fill="#04304F"/>
+      <rect x="18" y="12" width="56" height="72" rx="9" fill="url(#g3-navy)"/>
+      <rect x="25" y="22" width="42" height="56" rx="4" fill="url(#g3-paper)"/>
+      <path d="M33 4h26a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H33a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4z" fill="url(#g3-metal)"/>
+      <circle cx="46" cy="10" r="3" fill="#475569"/>
+      <path d="M33 46l7 7 14-15" fill="none" stroke="#065F46" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity=".25" transform="translate(1 2)"/>
+      <path d="M33 46l7 7 14-15" fill="none" stroke="url(#g3-grn)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="31" y="64" width="30" height="5" rx="2.5" fill="#94B4CA"/>
+    </symbol>
+
+    <symbol id="i3-phone" viewBox="0 0 96 96">
+      <ellipse cx="48" cy="88" rx="26" ry="4.5" fill="#0F172A" opacity=".25" filter="url(#g3-soft)"/>
+      <circle cx="50" cy="48" r="36" fill="#14532D"/>
+      <circle cx="47" cy="45" r="36" fill="url(#g3-handset)"/>
+      <path d="M22 32a30 30 0 0 1 30-17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>
+      <path d="M35 25h7l3.6 10.2-5.3 3.6a31 31 0 0 0 13.2 13.2l3.6-5.3 10.2 3.6v7a5.3 5.3 0 0 1-5.6 5.3A38 38 0 0 1 29.7 30.6 5.3 5.3 0 0 1 35 25z" fill="#052E16" opacity=".3" transform="translate(1.5 2.5)"/>
+      <path d="M35 25h7l3.6 10.2-5.3 3.6a31 31 0 0 0 13.2 13.2l3.6-5.3 10.2 3.6v7a5.3 5.3 0 0 1-5.6 5.3A38 38 0 0 1 29.7 30.6 5.3 5.3 0 0 1 35 25z" fill="#fff"/>
+    </symbol>
+
   <symbol id="avi" viewBox="0 0 120 120">
     <defs>
       <linearGradient id="aviBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E2E8F0"/><stop offset="1" stop-color="#CBD5E1"/></linearGradient>
@@ -165,7 +259,7 @@
       <div class="flips" id="flips">
         <div class="flip" data-i="0">
           <button type="button" class="flip-front" aria-expanded="false" aria-controls="flipBack0">
-            <svg class="flip-ic" aria-hidden="true"><use href="#i-lights"/></svg>
+            <svg class="flip-ic" aria-hidden="true"><use href="#i3-lights"/></svg>
             <span class="flip-name">מצב הפנייה</span>
             <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
           </button>
@@ -178,7 +272,7 @@
         </div>
         <div class="flip" data-i="1">
           <button type="button" class="flip-front" aria-expanded="false" aria-controls="flipBack1">
-            <svg class="flip-ic" aria-hidden="true"><use href="#i-doc"/></svg>
+            <svg class="flip-ic" aria-hidden="true"><use href="#i3-doc"/></svg>
             <span class="flip-name">חמשת הממים</span>
             <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
           </button>
@@ -189,7 +283,7 @@
         </div>
         <div class="flip" data-i="2">
           <button type="button" class="flip-front" aria-expanded="false" aria-controls="flipBack2">
-            <svg class="flip-ic" aria-hidden="true"><use href="#i-sort"/></svg>
+            <svg class="flip-ic" aria-hidden="true"><use href="#i3-sort"/></svg>
             <span class="flip-name">מה קודם</span>
             <span class="flip-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>
           </button>
@@ -243,7 +337,7 @@
   <section class="ch ch--story" id="story" aria-labelledby="story-title" hidden>
     <div class="wrap wrap--wide">
       <header class="ch-head ch-head--center">
-        <span class="ch-icon" aria-hidden="true"><svg class="ic"><use href="#i-phone-c"/></svg></span>
+        <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-phone"/></svg></span>
         <h2 class="ch-title" id="story-title" tabindex="-1">המשמרת נגמרה<br><span>אך הפנייה לא טופלה</span></h2>
       </header>
 
@@ -269,7 +363,7 @@
   <section class="ch ch--tint" id="states" aria-labelledby="states-title" hidden>
     <div class="wrap">
       <header class="ch-head ch-head--center">
-        <span class="ch-icon" aria-hidden="true"><svg class="ic"><use href="#i-lights"/></svg></span>
+        <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-lights"/></svg></span>
         <h2 class="ch-title" id="states-title" tabindex="-1">שלושה מצבים <span>לכל פנייה</span></h2>
         <p class="ch-lead">לחצו על שלושת מצבי הפנייה כדי להכיר כל אחד מהם.</p>
       </header>
@@ -304,7 +398,7 @@
     <div class="wrap">
       <div class="rec-layout">
         <div class="rec-intro">
-          <span class="ch-icon" aria-hidden="true"><svg class="ic"><use href="#i-doc"/></svg></span>
+          <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-doc"/></svg></span>
           <h2 class="ch-title" id="record-title" tabindex="-1">חמשת <span>הממים</span></h2>
           <p class="ch-lead">לפניכם תיעוד פנייה שנועה כתבה על הפנייה של רונית. להשלמת התיעוד המלא, לחצו על כל מ'.</p>
           <ol class="mlist" id="mList" aria-label="חמשת הממים"></ol>
@@ -337,7 +431,7 @@
     <div class="deep-deco" aria-hidden="true"><span></span><span></span></div>
     <div class="wrap wrap--wide">
       <header class="ch-head ch-head--center">
-        <span class="ch-icon" aria-hidden="true"><svg class="ic"><use href="#i-sort"/></svg></span>
+        <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-sort"/></svg></span>
         <h2 class="ch-title" id="practice-title" tabindex="-1">ממיינים <span>את הפניות</span></h2>
         <p class="ch-lead">גררו כל פנייה לעמודה המתאימה.</p>
       </header>
@@ -360,7 +454,7 @@
     <div class="wrap wrap--wide">
       <div class="ho-layout">
         <aside class="ho-side">
-          <span class="ch-icon" aria-hidden="true"><svg class="ic"><use href="#i-clip"/></svg></span>
+          <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-clip"/></svg></span>
           <h2 class="ch-title" id="handover-title" tabindex="-1">טופס <span>העברת משמרת</span></h2>
           <div class="say-row say-row--stack">
             <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>

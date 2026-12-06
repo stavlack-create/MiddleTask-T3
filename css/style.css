@@ -625,9 +625,9 @@ body.is-editing [contenteditable="true"]:focus { outline: 2px solid #EAB308; bac
    SECTION IDENTITY – each chapter gets its own touch
    (background rhythm, icon badge, frame shape, decoration)
    ========================================================== */
-.ch-icon { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; margin-bottom: 16px; color: var(--btn); background: var(--surface); box-shadow: 0 0 0 6px var(--primary-soft), var(--sh-card); }
+.ch-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; margin-bottom: 16px; color: var(--btn); background: var(--surface); box-shadow: 0 0 0 6px var(--primary-soft), var(--sh-card); }
 [data-theme="dark"] .ch-icon { color: var(--ink-accent); }
-.ch-icon .ic { width: 26px; height: 26px; }
+.ch-icon svg { width: 46px; height: 46px; }
 .ch-head--center .ch-icon { margin-inline: auto; }
 
 /* Rhythm (like the inspiration): full-width bands that alternate
@@ -954,7 +954,7 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 .flip-front, .flip-back { position: absolute; inset: 0; border-radius: 24px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .7s var(--ease); }
 .flip-front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; border: 1.5px solid var(--line); background: var(--surface); box-shadow: var(--sh-card); color: var(--heading); }
 .flip-front:hover { box-shadow: var(--sh-lift); }
-.flip-ic { width: 72px; height: 72px; }
+.flip-ic { width: 96px; height: 96px; }
 .flip-name { font-size: 24px; font-weight: 700; }
 .flip-plus { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bg-section); color: var(--primary-dark); }
 .flip-plus svg { width: 22px; height: 22px; }
