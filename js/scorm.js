@@ -192,16 +192,14 @@ const Scorm = (function () {
     });
   }
 
-  /* Outside the LMS → "preview mode" notice.
+  /* Outside the LMS the lomda simply runs (progress stays in the browser) –
+     no notice, by the team's choice; the guidelines only ask that it runs.
      Review mode → "view only" notice + no submit button. */
   function showLmsNotice() {
     const box = document.getElementById('lmsNotice');
     if (!box) return;
     let text = '';
-    if (!connected) {
-      text = 'לא מחובר למערכת למידה · התוצאות לא נשמרות';
-      box.dataset.kind = 'offline';
-    } else if (reviewMode) {
+    if (reviewMode) {
       text = 'מצב צפייה · התשובות לא נשמרות';
       box.dataset.kind = 'review';
       const submit = document.querySelector('.submit-box');
