@@ -5,7 +5,8 @@
    ring and the answer key light up. Answering locks the path,
    reports it to the LMS (first interaction) and opens the
    first chapter of that path. Returning learners see the call
-   as answered + a "continue" button.
+   as answered + a "continue" button, and a "welcome back" pop-up
+   asks whether to continue where they stopped or start over.
    ========================================================== */
 (function initHero() {
   const phone = document.getElementById('deskphone');
@@ -90,6 +91,76 @@
     resume.hidden = false;
     resume.innerHTML = `${Progress.nextOpenId() === 'finale' ? 'לסיכום הלומדה' : 'ממשיכים מאיפה שעצרתם'} ${icon('i-down')}`;
     resume.addEventListener('click', () => Progress.go(Progress.nextOpenId()));
+    if (!Scorm.reviewMode) welcomeBack();
+  }
+
+  /* Pop-up for a returning learner: continue (to the next open chapter)
+     or start over (a second step confirms it, since progress is cleared). */
+  function welcomeBack() {
+    const nextId = Progress.nextOpenId();
+    const chapters = chaptersFor(Progress.path);
+    const idx = chapters.findIndex((c) => c.id === nextId);
+    const where = nextId === 'finale'
+      ? 'סיימתם את כל הפרקים.'
+      : `עצרתם בפרק ${idx + 1} מתוך ${chapters.length}: ${chapters[idx].label}.`;
+    const first = Scorm.getFirstName(Scorm.get('cmi.core.student_name'));
+    const keepNote = Scorm.connected ? ' התשובות שכבר נשלחו נשארות.' : '';
+    const pop = document.createElement('div');
+    pop.className = 'resume-pop';
+    pop.innerHTML = `
+      <div class="rp-scrim"></div>
+      <div class="rp-card" role="dialog" aria-modal="true" aria-labelledby="rpTitle" aria-describedby="rpText">
+        <span class="say-face rp-face" aria-hidden="true"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
+        <div class="rp-step" data-step="ask">
+          <h2 class="rp-title" id="rpTitle" tabindex="-1">שמחה שחזרתם${first ? `, ${first}` : ''}!</h2>
+          <p class="rp-text" id="rpText">${where}</p>
+          <div class="rp-actions">
+            <button type="button" class="btn btn-main btn-lg rp-continue">${nextId === 'finale' ? 'לסיכום הלומדה' : `ממשיכים מפרק ${idx + 1}`}</button>
+            <button type="button" class="btn-text rp-restart">מתחילים מההתחלה</button>
+          </div>
+        </div>
+        <div class="rp-step" data-step="confirm" hidden>
+          <h2 class="rp-title" tabindex="-1">להתחיל מההתחלה?</h2>
+          <p class="rp-text">ההתקדמות בפרקים תימחק, ותבחרו שוב מסלול.${keepNote}</p>
+          <div class="rp-actions">
+            <button type="button" class="btn btn-main btn-lg rp-yes">כן, מההתחלה</button>
+            <button type="button" class="btn-text rp-back">חזרה</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(pop);
+    document.body.classList.add('has-resume-pop');
+    const card = pop.querySelector('.rp-card');
+    const steps = pop.querySelectorAll('.rp-step');
+    const show = (name) => {
+      steps.forEach((st) => { st.hidden = st.dataset.step !== name; });
+      pop.querySelector(`.rp-step[data-step="${name}"] .btn-main`).focus();
+    };
+    const close = (then) => {
+      pop.classList.remove('is-on');
+      document.body.classList.remove('has-resume-pop');
+      setTimeout(() => { pop.remove(); if (then) then(); }, 220);
+    };
+    pop.querySelector('.rp-continue').addEventListener('click', () => close(() => Progress.go(nextId)));
+    pop.querySelector('.rp-restart').addEventListener('click', () => show('confirm'));
+    pop.querySelector('.rp-back').addEventListener('click', () => show('ask'));
+    pop.querySelector('.rp-yes').addEventListener('click', () => {
+      Scorm.restart();
+      history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+      window.location.reload();
+    });
+    // Closing without a choice (Esc / outside): stay on the opening, where the "continue" button waits
+    pop.querySelector('.rp-scrim').addEventListener('click', () => close(() => resume.focus()));
+    pop.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(() => resume.focus()); return; }
+      if (e.key !== 'Tab') return; // focus stays inside the pop-up
+      const items = [...card.querySelectorAll('.rp-step:not([hidden]) button')];
+      const firstEl = items[0], lastEl = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    });
+    requestAnimationFrame(() => { pop.classList.add('is-on'); pop.querySelector('.rp-continue').focus(); });
   }
 })();
 

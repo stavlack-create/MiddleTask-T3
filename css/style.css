@@ -1312,3 +1312,18 @@ body.has-field-pop { overflow: hidden; }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .flips .flip, body.m-docked .m-dock { transition: none; animation: none; }
 }
+
+/* "Welcome back" pop-up: continue or start over (created in hero.js) */
+.resume-pop { position: fixed; inset: 0; z-index: 2600; display: grid; place-items: center; padding: 20px; }
+.rp-scrim { position: absolute; inset: 0; background: rgba(11, 18, 32, .5); opacity: 0; transition: opacity .25s; }
+.rp-card { position: relative; width: min(440px, 100%); padding: 56px 28px 28px; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--sh-lift); text-align: center; opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .25s, transform .3s var(--ease); }
+.resume-pop.is-on .rp-scrim { opacity: 1; }
+.resume-pop.is-on .rp-card { opacity: 1; transform: none; }
+.rp-face { position: absolute; top: -40px; left: 50%; width: 80px; height: 80px; margin-left: -40px; }
+.rp-title { margin: 0 0 8px; font-size: 24px; font-weight: 700; color: var(--heading); }
+.rp-title:focus { outline: none; }
+.rp-text { margin: 0 0 22px; font-size: 17px; color: var(--text); }
+.rp-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.rp-actions .btn-text { justify-content: center; min-height: 48px; }
+body.has-resume-pop { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .rp-scrim, .rp-card { transition: none; } }

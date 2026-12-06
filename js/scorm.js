@@ -147,6 +147,21 @@ const Scorm = (function () {
     try { localStorage.setItem(LOCAL_KEYS[key], JSON.stringify(value)); } catch (e) { /* storage blocked */ }
   }
 
+  /* Starting over (from the "welcome back" pop-up): the chapters, the path and
+     the descriptions are cleared. Inside the LMS the first answers that were
+     already reported, and a submission, stay – the grade is set by the first
+     attempt (see SCORM_SPEC.md). Outside the LMS everything is cleared. */
+  function restart() {
+    const keep = connected ? ['answers', 'submitted'] : [];
+    Object.keys(LOCAL_KEYS).forEach((k) => { if (!keep.includes(k)) delete state[k]; });
+    if (connected) {
+      if (writeSuspendData()) scormSave();
+      if (scormSet('cmi.core.lesson_location', '')) scormSave();
+      return;
+    }
+    Object.values(LOCAL_KEYS).forEach((key) => { try { localStorage.removeItem(key); } catch (e) { /* storage blocked */ } });
+  }
+
   /* Where the learner is now (shown by Moodle, used on resume) */
   function setLocation(chapterId) {
     if (scormSet('cmi.core.lesson_location', chapterId)) scormSave();
@@ -386,6 +401,7 @@ const Scorm = (function () {
     recordAnswer,
     recordNote,
     lockPath,
+    restart,
     computeScore,
     submit,
     quit: quitScorm
