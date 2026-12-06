@@ -72,4 +72,27 @@
   }
   range.addEventListener('input', update);
   update();
+
+  // Mobile: a see-through finger shows that the hours slide (instead of a written hint).
+  // It slides along the bar until the learner touches the slider or an hour.
+  const stage = range.closest('.life-stage');
+  const finger = document.createElement('span');
+  finger.className = 'life-finger';
+  finger.setAttribute('aria-hidden', 'true');
+  finger.innerHTML = '<span class="lf-touch"></span><svg viewBox="0 0 32 40"><rect x="11" y="2" width="9" height="22" rx="4.5"/><path d="M7 20c0-2.5 2-4 4-4h12c3 0 5 2.2 5 5v6c0 6-4.5 11-10.5 11h-1C10.5 38 7 33 7 27z"/></svg>';
+  stage.appendChild(finger);
+  function placeFinger() {
+    const r = range.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    finger.style.top = `${r.top - sr.top + r.height / 2}px`;
+    finger.style.setProperty('--from', `${r.right - sr.left - 13}px`);
+    finger.style.setProperty('--to', `${r.right - sr.left - r.width * 0.55}px`);
+  }
+  // The chapter is hidden until it opens, so the position is measured when it comes into view
+  if ('IntersectionObserver' in window) new IntersectionObserver((en) => { if (en[0].isIntersecting) placeFinger(); }).observe(stage);
+  window.addEventListener('resize', placeFinger);
+  const hideFinger = () => { finger.classList.add('is-gone'); stage.classList.add('is-touched'); };
+  range.addEventListener('pointerdown', hideFinger, { once: true });
+  range.addEventListener('input', hideFinger, { once: true });
+  ticks.addEventListener('click', hideFinger, { once: true });
+  if (Progress.isDone('states')) hideFinger();
 })();

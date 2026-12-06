@@ -225,116 +225,42 @@
     document.body.classList.remove('print-sheet');
   });
 
-  /* Mobile: tapping a field opens it in a pop-up editor – a large field
-     with its label (and the character counter for descriptions), plus
-     "הבא" to move to the next field and "סיום" to close. The text is
-     written straight back into the sheet, so validation and the counter
-     keep working as on desktop. */
+  /* Mobile: the form "zooms in" on the field being filled, like forms on a
+     phone – the sheet grows around that field and centers it; when the
+     field is left, the sheet zooms back out. */
   const narrow = window.matchMedia('(max-width: 760px)');
   const FIELDS = 'input.form-control, textarea.form-control';
-  const pop = document.createElement('div');
-  pop.className = 'field-pop';
-  pop.hidden = true;
-  pop.innerHTML = `
-    <div class="fp-scrim"></div>
-    <div class="fp-card" role="dialog" aria-modal="true" aria-labelledby="fpLabel">
-      <label class="fp-label" id="fpLabel" for="fpInput"></label>
-      <div class="fp-field"></div>
-      <p class="fp-meta"><span class="fp-msg" aria-live="polite"></span><span class="fp-count" aria-hidden="true"></span></p>
-      <div class="fp-actions">
-        <button type="button" class="btn btn-main fp-next">הבא</button>
-        <button type="button" class="btn-text fp-done">סיום</button>
-      </div>
-    </div>`;
-  document.body.appendChild(pop);
-  const fpLabel = pop.querySelector('.fp-label');
-  const fpField = pop.querySelector('.fp-field');
-  const fpCount = pop.querySelector('.fp-count');
-  const fpMsg = pop.querySelector('.fp-msg');
-  const fpNext = pop.querySelector('.fp-next');
-  let source = null;      // the sheet field being edited
-  let mirror = null;      // the big field inside the pop-up
-  let quiet = false;      // focus returning to the sheet must not reopen the pop-up
-
-  const visibleFields = () => [...form.querySelectorAll(FIELDS)].filter((f) => f.offsetParent && !f.disabled);
-
-  function syncMeta() {
-    const note = source && source.closest('.note');
-    fpCount.parentNode.hidden = !note; // counter line only for descriptions
-    fpCount.textContent = note ? note.querySelector('.note-count').textContent : '';
-    fpCount.style.color = note ? note.querySelector('.note-count').style.color : '';
-    fpMsg.textContent = note ? note.querySelector('.note-msg').textContent : '';
-    pop.querySelector('.fp-card').classList.toggle('is-over', !!(note && note.classList.contains('is-over')));
+  let zoomOut = null;
+  function zoomTo(field) {
+    clearTimeout(zoomOut);
+    form.style.transition = 'none';
+    form.style.transform = '';
+    void form.offsetWidth; // measure the sheet at its normal size
+    const fr = field.getBoundingClientRect();
+    const sr = form.getBoundingClientRect();
+    const k = Math.min(1.6, Math.max(1.08, (window.innerWidth - 28) / fr.width));
+    const cx = fr.left + fr.width / 2;
+    const cy = fr.top + fr.height / 2;
+    form.style.transformOrigin = `${cx - sr.left}px ${cy - sr.top}px`;
+    form.style.transition = '';
+    form.classList.add('is-zoomed');
+    form.style.transform = `translateX(${window.innerWidth / 2 - cx}px) scale(${k})`;
+    // keep the field in the upper part of the screen (the keyboard covers the bottom)
+    setTimeout(() => {
+      const r = field.getBoundingClientRect();
+      window.scrollBy({ top: r.top + r.height / 2 - window.innerHeight * 0.38, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+    }, 320);
   }
-
-  function openPop(field) {
-    source = field;
-    const label = form.querySelector(`label[for="${field.id}"]`);
-    const block = field.closest('fieldset');
-    const legend = block ? block.querySelector('legend').textContent.trim() + ' · ' : '';
-    fpLabel.textContent = legend + (label ? label.textContent.trim() : '');
-    mirror = document.createElement(field.tagName === 'TEXTAREA' ? 'textarea' : 'input');
-    if (field.tagName === 'INPUT') mirror.type = field.type;
-    mirror.id = 'fpInput';
-    mirror.className = 'form-control fp-input';
-    mirror.value = field.value;
-    mirror.placeholder = field.placeholder || '';
-    mirror.autocomplete = 'off';
-    if (field.tagName === 'TEXTAREA') mirror.rows = 5;
-    mirror.addEventListener('input', () => {
-      source.value = mirror.value;
-      source.dispatchEvent(new Event('input', { bubbles: true }));
-      syncMeta();
-    });
-    mirror.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && mirror.tagName === 'INPUT') { e.preventDefault(); next(); }
-    });
-    fpField.replaceChildren(mirror);
-    const list = visibleFields();
-    fpNext.hidden = list.indexOf(field) === list.length - 1;
-    syncMeta();
-    pop.hidden = false;
-    document.body.classList.add('has-field-pop');
-    requestAnimationFrame(() => pop.classList.add('is-on'));
-    mirror.focus({ preventScroll: true });
+  function unzoom() {
+    form.classList.remove('is-zoomed');
+    form.style.transform = '';
   }
-
-  function closePop(focusField) {
-    if (pop.hidden) return;
-    const field = source;
-    pop.classList.remove('is-on');
-    pop.hidden = true;
-    document.body.classList.remove('has-field-pop');
-    source = null;
-    if (field && focusField) {
-      quiet = true;
-      field.focus({ preventScroll: true });
-      field.scrollIntoView({ block: 'center' });
-      quiet = false;
-    }
-  }
-
-  function next() {
-    const list = visibleFields();
-    const i = list.indexOf(source);
-    if (i > -1 && i < list.length - 1) openPop(list[i + 1]);
-    else closePop(true);
-  }
-
   form.addEventListener('focusin', (e) => {
-    if (quiet || !narrow.matches || !e.target.matches(FIELDS)) return;
-    openPop(e.target);
+    if (narrow.matches && e.target.matches(FIELDS)) zoomTo(e.target);
   });
-  fpNext.addEventListener('click', next);
-  pop.querySelector('.fp-done').addEventListener('click', () => closePop(true));
-  pop.querySelector('.fp-scrim').addEventListener('click', () => closePop(true));
-  pop.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); closePop(true); return; }
-    if (e.key !== 'Tab') return; // keep focus inside the pop-up
-    const items = [...pop.querySelectorAll('.fp-input, button:not([hidden])')];
-    const first = items[0], last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  form.addEventListener('focusout', (e) => {
+    if (!e.target.matches(FIELDS)) return;
+    zoomOut = setTimeout(() => { if (!form.contains(document.activeElement) || !document.activeElement.matches(FIELDS)) unzoom(); }, 80);
   });
-  narrow.addEventListener('change', (m) => { if (!m.matches) closePop(false); });
+  narrow.addEventListener('change', unzoom);
 })();

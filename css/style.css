@@ -471,7 +471,7 @@ main { display: grid; gap: 0; padding-bottom: 24px; }
 .sort-to:hover { border-color: var(--primary); background: var(--primary-soft); }
 #sortReset { margin-top: 20px; }
 .sort-actions { display: none; }
-.sort-count, .lane-drop, .m-dock-title { display: none; }
+.sort-count, .lane-drop, .rf-tap, .res-dots, .life-finger { display: none; }
 
 /* ==========================================================
    5 · SIMULATOR
@@ -1224,6 +1224,22 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
   .lane-drop .sw { font-size: 16px; font-weight: 700; padding: .3rem .8rem; }
   .lane-count { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--text); }
   .lane.is-over .lane-count { border-color: var(--primary); }
+
+  /* results: one swipeable row of cards (instead of a long list) */
+  .board.is-revealed .lanes { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 28px 10px; margin: 0 -16px; scrollbar-width: none; }
+  .board.is-revealed .lanes::-webkit-scrollbar { display: none; }
+  .board.is-revealed .lane, .board.is-revealed .lane .sort-list { display: contents; }
+  .board.is-revealed .lane-title, .board.is-revealed .lane-drop { display: none; }
+  .board.is-revealed .sort-card { flex: 0 0 84%; scroll-snap-align: center; min-height: 190px; margin: 0; align-items: flex-start; }
+  .board.is-revealed .sort-grip { display: none; }
+  .board.is-revealed .sort-body { display: flex; flex-direction: column; gap: 10px; height: 100%; }
+  .board.is-revealed .sort-text { font-size: 16px; }
+  .board.is-revealed .sort-result { font-size: 15px; margin-top: auto; }
+  .board.is-revealed .sort-body::before { content: 'מיינתם: ' attr(data-placed-label); font-size: 13px; font-weight: 600; color: var(--muted); }
+  .res-dots { display: flex; justify-content: center; gap: 6px; margin: 6px 0 4px; }
+  .res-dots span { width: 9px; height: 9px; border-radius: 999px; transition: width .2s; }
+  .res-dots span.ok { background: var(--green); } .res-dots span.no { background: var(--red); }
+  .res-dots span.on { width: 24px; }
 }
 
 /* ==========================================================
@@ -1254,46 +1270,51 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
   .note-input { min-height: 84px; }
   .note-msg { min-height: 0; }
   .time-chip { min-height: 44px; }
+  /* zoom on the field being filled (handover.js sets the transform) */
+  .sheet { transition: transform .3s var(--ease); }
+  .sheet.is-zoomed { position: relative; z-index: 5; }
+  .sheet.is-zoomed .form-control:focus { box-shadow: 0 0 0 4px rgba(2, 132, 199, .22); }
+  /* today's cases: a short row of cards that stays on top while the sheet is filled */
+  .ho-side { display: contents; }
+  .ho-side .ch-icon { display: none; }
+  .today { position: sticky; top: calc(var(--bar-h) + var(--bar-gap) + 6px); z-index: 6; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 6px 16px 10px; scrollbar-width: none; background: linear-gradient(180deg, var(--bg-section) 80%, rgba(243, 251, 254, 0)); }
+  .today::-webkit-scrollbar { display: none; }
+  .today li { flex: 0 0 78%; scroll-snap-align: start; padding: 10px 14px; font-size: 14px; line-height: 1.45; }
+  .today b { font-size: 15px; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .sheet { transition: none; }
 }
 
-/* Mobile pop-up editor for the handover fields (created in handover.js) */
-.field-pop { position: fixed; inset: 0; z-index: 2500; }
-.field-pop[hidden] { display: none; }
-.fp-scrim { position: absolute; inset: 0; background: rgba(11, 18, 32, .45); opacity: 0; transition: opacity .2s; }
-.fp-card { position: absolute; top: 12px; inset-inline: 12px; padding: 18px; border-radius: 22px; background: var(--surface); box-shadow: var(--sh-lift); transform: translateY(-16px) scale(.97); opacity: 0; transition: transform .25s var(--ease), opacity .2s; }
-.field-pop.is-on .fp-scrim { opacity: 1; }
-.field-pop.is-on .fp-card { transform: none; opacity: 1; }
-.fp-label { display: block; margin: 0 0 10px; font-size: 17px; font-weight: 700; color: var(--heading); }
-.fp-input { font-size: 19px !important; padding: 14px 16px !important; }
-textarea.fp-input { min-height: 150px; resize: none; line-height: 1.6; }
-.fp-meta[hidden] { display: none; }
-.fp-meta { display: flex; justify-content: space-between; gap: 12px; min-height: 22px; margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--yellow-ink); }
-.fp-card.is-over .fp-msg { color: var(--red-ink); }
-.fp-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
-.fp-actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
-.fp-actions .btn-main { flex: 1; }
-body.has-field-pop { overflow: hidden; }
-@media (prefers-reduced-motion: reduce) { .fp-scrim, .fp-card { transition: none; } }
 
 /* ==========================================================
-   Mobile: five M's – the M buttons dock to the bottom while the
-   record is in view; summary – the flip cards become a deck
+   Mobile: five M's – the record rows are tapped directly (the M
+   buttons are hidden); summary – the flip cards become a deck
    (desktop layout is unchanged)
    ========================================================== */
 @media (max-width: 760px) {
   .rec-frame { padding: 28px 12px 12px; }
   .rec-frame::before { border-radius: 90px 90px 22px 22px; }
   .rec-frame::after { border-radius: 96px 96px 26px 26px; inset: -6px; }
-  .rec-card { padding: 18px; }
-  body.m-docked .m-dock { position: fixed; z-index: 900; inset-inline: 0; bottom: 0; padding: 10px 10px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-radius: 24px 24px 0 0; box-shadow: 0 -10px 30px rgba(15, 23, 42, .14); animation: dockIn .3s var(--ease) both; }
-  body.m-docked .m-dock-title { display: block; margin: 0 0 8px; text-align: center; font-size: 15px; font-weight: 600; color: var(--heading); }
-  body.m-docked .mlist { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0; }
-  body.m-docked .mlist li { display: contents; }
-  body.m-docked .m-row { justify-content: center; height: 52px; padding: 0; border-radius: 14px; box-shadow: none; }
-  body.m-docked .m-row .m-word { background: transparent; min-width: 0; font-size: 16px; }
-  body.m-docked .m-row[aria-pressed="true"] .m-word { color: #fff; background: transparent; }
-  body.m-docked .m-q { display: none; }
-  body.m-docked #record { padding-bottom: 140px; }
+  .rec-card { padding: 16px 18px; }
+  .rec-layout { gap: 18px; }
+  .mlist { display: none; }
+  .rf { position: relative; grid-template-columns: 70px 1fr; gap: 10px; padding: 8px 0; }
+  .rf dt { font-size: 17px; }
+  .rf dt span { display: none; }
+  .rf-tap { display: block; position: absolute; inset: 0; width: 100%; border: 0; background: transparent; cursor: pointer; border-radius: 12px; }
+  .rf-tap:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .rf:not(.is-filled) .rf-empty { inset: 0; height: auto; min-height: 36px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed #9CC9E3; background: var(--primary-soft); }
+  .rf:not(.is-filled) .rf-empty::after { content: '+ הקישו'; font-size: 14px; font-weight: 600; color: var(--ink-accent); }
+  .rf:not(.is-filled) dd { min-height: 36px; }
+  .rf:not(.is-filled) .rf-val { height: 36px; overflow: hidden; }
+  .rf.is-filled { animation: rfPop .35s var(--ease); }
+  /* drill: the right answer turns green, the feedback stays short and close */
+  .drill { padding: 40px 16px 20px; margin-top: 40px; }
+  .drill .drill-rec { font-size: 16px; padding: 14px 16px; }
+  .drill .drill-btn { min-width: 0; flex: 1 1 28%; padding: 12px 8px; }
+  .drill-btn.is-right { background: var(--green-ink); border-color: var(--green-ink); color: #fff; animation: rfPop .4s var(--ease); }
+  .drill .fb { margin-top: 12px; padding: 12px 14px; font-size: 15px; }
 
   /* summary deck */
   .flips { display: block; position: relative; height: 340px; margin-top: 8px; }
@@ -1308,9 +1329,9 @@ body.has-field-pop { overflow: hidden; }
   .flips .flip-back[role="button"]::after { content: 'הקישו לקלף הבא'; position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--ink-accent); background: var(--primary-soft); border-radius: 999px; padding: 6px 14px; }
   .sum-next { margin-top: 56px; }
 }
-@keyframes dockIn { from { transform: translateY(100%); } }
+@keyframes rfPop { 50% { transform: scale(1.02); } }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-  .flips .flip, body.m-docked .m-dock { transition: none; animation: none; }
+  .flips .flip, .rf.is-filled { transition: none; animation: none; }
 }
 
 /* "Welcome back" pop-up: continue or start over (created in hero.js) */
@@ -1327,3 +1348,23 @@ body.has-field-pop { overflow: hidden; }
 .rp-actions .btn-text { justify-content: center; min-height: 48px; }
 body.has-resume-pop { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .rp-scrim, .rp-card { transition: none; } }
+
+/* Mobile: a see-through finger shows that the hours slide (states.js) */
+@media (max-width: 760px) {
+  .life-hint { display: none; }
+  .life-finger { display: block; position: absolute; left: 0; width: 56px; height: 72px; margin: -18px 0 0 -18px; pointer-events: none; z-index: 2; animation: fingerSlide 2.6s var(--ease) infinite; }
+  .life-finger svg { position: absolute; top: 12px; left: 10px; width: 40px; height: 52px; fill: rgba(255, 255, 255, .78); stroke: rgba(3, 105, 161, .55); stroke-width: 1.4; filter: drop-shadow(0 4px 6px rgba(15, 23, 42, .25)); }
+  .lf-touch { position: absolute; top: 0; left: 4px; width: 36px; height: 36px; border-radius: 50%; background: rgba(2, 132, 199, .28); animation: fingerTap 2.6s var(--ease) infinite; }
+  .life-finger.is-gone { animation: none; opacity: 0; transition: opacity .3s; }
+}
+@keyframes fingerSlide {
+  0% { transform: translateX(var(--from)); opacity: 0; }
+  12% { transform: translateX(var(--from)); opacity: 1; }
+  70% { transform: translateX(var(--to)); opacity: 1; }
+  88%, 100% { transform: translateX(var(--to)); opacity: 0; }
+}
+@keyframes fingerTap { 0%, 10% { transform: scale(.4); opacity: 0; } 18% { transform: scale(1); opacity: 1; } 70% { opacity: 1; } 85%, 100% { transform: scale(1.4); opacity: 0; } }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .life-finger, .lf-touch { animation: none; }
+  .life-finger { transform: translateX(var(--from)); }
+}

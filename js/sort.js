@@ -5,7 +5,8 @@
    2. Drag (pointer events = mouse AND touch, from the handle)
    3. Keyboard: focus a case and press 1 / 2 / 3
    Mobile (narrow screens): one case at a time, the three lanes in
-   one row right under it – drag the case or tap a lane.
+   one row right under it – drag the case or tap a lane. The results
+   are a row of cards to swipe through, with dots.
    One attempt: each case is placed once. When all are placed,
    every case shows right/wrong + why, and the chapter completes.
    ========================================================== */
@@ -44,6 +45,8 @@
 
   function buildCards() {
     board.classList.remove('is-revealed');
+    const oldDots = board.querySelector('.res-dots');
+    if (oldDots) oldDots.innerHTML = '';
     pool.innerHTML = '';
     zonesWrap.querySelectorAll('.sort-list').forEach((l) => (l.innerHTML = ''));
     clearFeedback(feedback);
@@ -106,6 +109,7 @@
       const ok = card.dataset.placed === d.answer;
       if (ok) correct++;
       card.classList.add(ok ? 'is-correct' : 'is-wrong');
+      card.querySelector('.sort-body').dataset.placedLabel = STATES[card.dataset.placed].label; // shown on the mobile result cards
       card.querySelector('.sort-result').innerHTML = ok
         ? `${icon('i-check')} ${d.why}`
         : `${icon('i-x')} המצב הנכון: <b>${STATES[d.answer].label}</b>. ${d.why}`;
@@ -115,7 +119,32 @@
     if (correct === n) showFeedback(feedback, 'correct', `כל ${n} הפניות במקום. עכשיו המחליף יודע במה לטפל קודם.`);
     else if (correct > 0) showFeedback(feedback, 'partial', `${correct} מתוך ${n} נכונות. עברו על הפניות המסומנות באדום וראו מה המצב הנכון שלהן.`);
     else showFeedback(feedback, 'wrong', `אף פנייה לא מוינה נכון. עברו על ההסברים בכל פנייה: השאלה המכרעת היא מה יקרה אם לא יטפלו בה בשעה הקרובה.`);
+    buildResultDots();
     if (complete) Progress.complete('practice');
+  }
+
+  // Mobile results: the cards sit in one swipeable row; the dots show which one is in view
+  function buildResultDots() {
+    let dots = board.querySelector('.res-dots');
+    if (!dots) {
+      dots = document.createElement('div');
+      dots.className = 'res-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      zonesWrap.after(dots);
+      zonesWrap.addEventListener('scroll', syncResultDots, { passive: true });
+    }
+    const cards = [...zonesWrap.querySelectorAll('.sort-card')];
+    dots.innerHTML = cards.map((c) => `<span class="${c.classList.contains('is-correct') ? 'ok' : 'no'}"></span>`).join('');
+    syncResultDots();
+  }
+  function syncResultDots() {
+    const dots = board.querySelector('.res-dots');
+    if (!dots) return;
+    const cards = [...zonesWrap.querySelectorAll('.sort-card')];
+    const mid = zonesWrap.getBoundingClientRect().left + zonesWrap.clientWidth / 2;
+    let best = 0, d = Infinity;
+    cards.forEach((c, i) => { const r = c.getBoundingClientRect(); const x = Math.abs(r.left + r.width / 2 - mid); if (x < d) { d = x; best = i; } });
+    [...dots.children].forEach((s, i) => s.classList.toggle('on', i === best));
   }
 
   // ---- Buttons ----

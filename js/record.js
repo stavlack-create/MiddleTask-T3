@@ -4,8 +4,8 @@
    When the record is complete, a short drill opens:
    find the missing M, one record at a time. Two tries per
    record; after that the answer is shown and the learner moves on.
-   Mobile: while the record is on screen, the five M buttons sit in
-   a bar at the bottom of the screen (thumb zone), right under it.
+   Mobile: the record itself is tapped – each empty row is a button
+   that fills that M, so the record and its buttons fit one screen.
    ========================================================== */
 (function initFiveM() {
   const list = document.getElementById('mList');
@@ -59,22 +59,20 @@
     const m = row.dataset.m;
     if (added.has(m)) added.delete(m); else added.add(m);
     row.setAttribute('aria-pressed', String(added.has(m)));
+    fields.querySelector(`.rf-tap[data-m="${m}"]`).setAttribute('aria-pressed', String(added.has(m)));
     document.getElementById(`rf-${m}`).classList.toggle('is-filled', added.has(m));
     renderStatus();
   });
 
-  // ---- Mobile: the M buttons dock to the bottom while the record is in view ----
-  const narrow = window.matchMedia('(max-width: 760px)');
-  const recCard = document.querySelector('#record .rec-card');
-  let recInView = false;
-  function syncDock() {
-    const on = narrow.matches && recInView && !document.getElementById('record').hidden;
-    document.body.classList.toggle('m-docked', on);
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => { recInView = entries[0].isIntersecting; syncDock(); }, { threshold: 0.25 }).observe(recCard);
-  }
-  narrow.addEventListener('change', syncDock);
+  // ---- Mobile: tap the record row itself (same as the M button) ----
+  fields.querySelectorAll('.rf').forEach((rf) => {
+    const m = rf.id.replace('rf-', '');
+    rf.insertAdjacentHTML('beforeend', `<button type="button" class="rf-tap" data-m="${m}" aria-pressed="false" aria-label="${m}: ${FIVE_M.find((x) => x.word === m).question}"></button>`);
+  });
+  fields.addEventListener('click', (e) => {
+    const tap = e.target.closest('.rf-tap');
+    if (tap) list.querySelector(`.m-row[data-m="${tap.dataset.m}"]`).click();
+  });
 
   // ---- Drill: one record at a time ----
   function renderDrill() {
@@ -113,12 +111,18 @@
       const last = drillIndex === MISSING_M_DRILL.length - 1;
       if (right) showFeedback(fb, 'correct', `חסר "${d.answer}". ${d.why}`);
       else showFeedback(fb, 'wrong', `חסר "${d.answer}". ${d.why}`);
+      const phone = window.matchMedia('(max-width: 760px)').matches;
       if (!last) {
         fb.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-main drill-next mt-3">לרשומה הבאה ${icon('i-arrow')}</button>`);
-        drillItem.querySelector('.drill-next').focus();
+        drillItem.querySelector('.drill-next').focus({ preventScroll: phone });
+      } else if (builderDone && phone) {
+        // Mobile: the learner reads the last answer and moves on when ready
+        fb.insertAdjacentHTML('afterend', `<button type="button" class="btn btn-main drill-done mt-3">לפרק הבא ${icon('i-arrow')}</button>`);
+        drillItem.querySelector('.drill-done').addEventListener('click', (ev) => { ev.currentTarget.remove(); Progress.complete('record'); });
       } else if (builderDone) {
         Progress.complete('record');
       }
+      if (phone) setTimeout(() => fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 120);
     } else {
       showFeedback(fb, 'wrong', `"${btn.dataset.m}" כבר מופיע ברשומה. נסו עוד פעם אחת.`);
     }
