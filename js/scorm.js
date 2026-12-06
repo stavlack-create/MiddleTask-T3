@@ -199,7 +199,7 @@ const Scorm = (function () {
     if (!box) return;
     let text = '';
     if (!connected) {
-      text = 'מצב תצוגה · לא מחובר למערכת למידה';
+      text = 'לא מחובר למערכת למידה · התוצאות לא נשמרות';
       box.dataset.kind = 'offline';
     } else if (reviewMode) {
       text = 'מצב צפייה · התשובות לא נשמרות';
