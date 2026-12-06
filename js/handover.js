@@ -225,24 +225,116 @@
     document.body.classList.remove('print-sheet');
   });
 
-  /* Mobile: the field in focus "zooms in" – it takes the full row, its text grows,
-     and it is scrolled to the middle of the screen (like forms in phone apps). */
+  /* Mobile: tapping a field opens it in a pop-up editor – a large field
+     with its label (and the character counter for descriptions), plus
+     "הבא" to move to the next field and "סיום" to close. The text is
+     written straight back into the sheet, so validation and the counter
+     keep working as on desktop. */
   const narrow = window.matchMedia('(max-width: 760px)');
-  const FIELD = '.col-sm-4, .col-md-6, .note, #urgDeadlineChoice';
-  form.addEventListener('focusin', (e) => {
-    if (!narrow.matches) return;
-    const field = e.target.closest(FIELD);
-    if (!field) return;
-    form.querySelectorAll('.is-zoom').forEach((f) => { if (f !== field) f.classList.remove('is-zoom'); });
-    field.classList.add('is-zoom');
-    form.classList.add('has-zoom');
-    setTimeout(() => field.scrollIntoView({ block: 'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' }), 260);
-  });
-  form.addEventListener('focusout', (e) => {
-    const field = e.target.closest(FIELD);
-    if (field && !field.contains(e.relatedTarget)) {
-      field.classList.remove('is-zoom');
-      if (!form.querySelector('.is-zoom')) form.classList.remove('has-zoom');
+  const FIELDS = 'input.form-control, textarea.form-control';
+  const pop = document.createElement('div');
+  pop.className = 'field-pop';
+  pop.hidden = true;
+  pop.innerHTML = `
+    <div class="fp-scrim"></div>
+    <div class="fp-card" role="dialog" aria-modal="true" aria-labelledby="fpLabel">
+      <label class="fp-label" id="fpLabel" for="fpInput"></label>
+      <div class="fp-field"></div>
+      <p class="fp-meta"><span class="fp-msg" aria-live="polite"></span><span class="fp-count" aria-hidden="true"></span></p>
+      <div class="fp-actions">
+        <button type="button" class="btn btn-main fp-next">הבא</button>
+        <button type="button" class="btn-text fp-done">סיום</button>
+      </div>
+    </div>`;
+  document.body.appendChild(pop);
+  const fpLabel = pop.querySelector('.fp-label');
+  const fpField = pop.querySelector('.fp-field');
+  const fpCount = pop.querySelector('.fp-count');
+  const fpMsg = pop.querySelector('.fp-msg');
+  const fpNext = pop.querySelector('.fp-next');
+  let source = null;      // the sheet field being edited
+  let mirror = null;      // the big field inside the pop-up
+  let quiet = false;      // focus returning to the sheet must not reopen the pop-up
+
+  const visibleFields = () => [...form.querySelectorAll(FIELDS)].filter((f) => f.offsetParent && !f.disabled);
+
+  function syncMeta() {
+    const note = source && source.closest('.note');
+    fpCount.parentNode.hidden = !note; // counter line only for descriptions
+    fpCount.textContent = note ? note.querySelector('.note-count').textContent : '';
+    fpCount.style.color = note ? note.querySelector('.note-count').style.color : '';
+    fpMsg.textContent = note ? note.querySelector('.note-msg').textContent : '';
+    pop.querySelector('.fp-card').classList.toggle('is-over', !!(note && note.classList.contains('is-over')));
+  }
+
+  function openPop(field) {
+    source = field;
+    const label = form.querySelector(`label[for="${field.id}"]`);
+    const block = field.closest('fieldset');
+    const legend = block ? block.querySelector('legend').textContent.trim() + ' · ' : '';
+    fpLabel.textContent = legend + (label ? label.textContent.trim() : '');
+    mirror = document.createElement(field.tagName === 'TEXTAREA' ? 'textarea' : 'input');
+    if (field.tagName === 'INPUT') mirror.type = field.type;
+    mirror.id = 'fpInput';
+    mirror.className = 'form-control fp-input';
+    mirror.value = field.value;
+    mirror.placeholder = field.placeholder || '';
+    mirror.autocomplete = 'off';
+    if (field.tagName === 'TEXTAREA') mirror.rows = 5;
+    mirror.addEventListener('input', () => {
+      source.value = mirror.value;
+      source.dispatchEvent(new Event('input', { bubbles: true }));
+      syncMeta();
+    });
+    mirror.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && mirror.tagName === 'INPUT') { e.preventDefault(); next(); }
+    });
+    fpField.replaceChildren(mirror);
+    const list = visibleFields();
+    fpNext.hidden = list.indexOf(field) === list.length - 1;
+    syncMeta();
+    pop.hidden = false;
+    document.body.classList.add('has-field-pop');
+    requestAnimationFrame(() => pop.classList.add('is-on'));
+    mirror.focus({ preventScroll: true });
+  }
+
+  function closePop(focusField) {
+    if (pop.hidden) return;
+    const field = source;
+    pop.classList.remove('is-on');
+    pop.hidden = true;
+    document.body.classList.remove('has-field-pop');
+    source = null;
+    if (field && focusField) {
+      quiet = true;
+      field.focus({ preventScroll: true });
+      field.scrollIntoView({ block: 'center' });
+      quiet = false;
     }
+  }
+
+  function next() {
+    const list = visibleFields();
+    const i = list.indexOf(source);
+    if (i > -1 && i < list.length - 1) openPop(list[i + 1]);
+    else closePop(true);
+  }
+
+  form.addEventListener('focusin', (e) => {
+    if (quiet || !narrow.matches || !e.target.matches(FIELDS)) return;
+    openPop(e.target);
   });
+  fpNext.addEventListener('click', next);
+  pop.querySelector('.fp-done').addEventListener('click', () => closePop(true));
+  pop.querySelector('.fp-scrim').addEventListener('click', () => closePop(true));
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closePop(true); return; }
+    if (e.key !== 'Tab') return; // keep focus inside the pop-up
+    const items = [...pop.querySelectorAll('.fp-input, button:not([hidden])')];
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  narrow.addEventListener('change', (m) => { if (!m.matches) closePop(false); });
 })();

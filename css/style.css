@@ -1242,25 +1242,35 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
   .sheet-head img { height: 22px; }
   .sheet-title { font-size: 18px; }
   .sheet .row { margin-inline: -5px; row-gap: 10px; }
-  .sheet .row > * { padding-inline: 5px; transition: width .25s var(--ease); }
+  .sheet .row > * { padding-inline: 5px; }
   .sheet > .row > .col-sm-4 { width: 33.333%; }
   .sheet-block .row > .col-md-6 { width: 50%; }
   .sheet-block .row > #urgDeadlineChoice { width: 100%; }
   .sheet-block { padding: 12px; margin-top: 14px; }
   .sheet-block legend { margin-bottom: 8px; }
   .sheet .form-label { margin-bottom: 4px; }
-  .sheet .form-control { padding: 10px 12px; font-size: 16px; transition: font-size .25s var(--ease), padding .25s var(--ease), border-color .2s, box-shadow .2s; }
+  .sheet .form-control { padding: 10px 12px; font-size: 16px; }
   .note { margin-top: 10px; }
   .note-input { min-height: 84px; }
   .note-msg { min-height: 0; }
   .time-chip { min-height: 44px; }
-  /* zoom-in on the field in focus */
-  .sheet .row > .is-zoom { width: 100% !important; }
-  .sheet .is-zoom .form-label { font-size: 16px; color: var(--ink-accent); }
-  .sheet .is-zoom .form-control { font-size: 19px; padding: 14px 16px; }
-  .sheet .is-zoom .note-input { min-height: 140px; }
-  .sheet.has-zoom .row > :not(.is-zoom), .sheet.has-zoom .note:not(.is-zoom), .sheet.has-zoom legend { opacity: .6; transition: opacity .2s; }
 }
-@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
-  .sheet .row > *, .sheet .form-control { transition: none; }
-}
+
+/* Mobile pop-up editor for the handover fields (created in handover.js) */
+.field-pop { position: fixed; inset: 0; z-index: 2500; }
+.field-pop[hidden] { display: none; }
+.fp-scrim { position: absolute; inset: 0; background: rgba(11, 18, 32, .45); opacity: 0; transition: opacity .2s; }
+.fp-card { position: absolute; top: 12px; inset-inline: 12px; padding: 18px; border-radius: 22px; background: var(--surface); box-shadow: var(--sh-lift); transform: translateY(-16px) scale(.97); opacity: 0; transition: transform .25s var(--ease), opacity .2s; }
+.field-pop.is-on .fp-scrim { opacity: 1; }
+.field-pop.is-on .fp-card { transform: none; opacity: 1; }
+.fp-label { display: block; margin: 0 0 10px; font-size: 17px; font-weight: 700; color: var(--heading); }
+.fp-input { font-size: 19px !important; padding: 14px 16px !important; }
+textarea.fp-input { min-height: 150px; resize: none; line-height: 1.6; }
+.fp-meta[hidden] { display: none; }
+.fp-meta { display: flex; justify-content: space-between; gap: 12px; min-height: 22px; margin: 8px 0 0; font-size: 14px; font-weight: 600; color: var(--yellow-ink); }
+.fp-card.is-over .fp-msg { color: var(--red-ink); }
+.fp-count { margin-inline-start: auto; font-variant-numeric: tabular-nums; color: var(--muted); }
+.fp-actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.fp-actions .btn-main { flex: 1; }
+body.has-field-pop { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .fp-scrim, .fp-card { transition: none; } }
