@@ -36,7 +36,7 @@
     ask.textContent = 'מעולה. עכשיו ענו לטלפון.';
     // Mobile: a see-through finger taps the answer key (shown by CSS on narrow screens only)
     if (!answer.querySelector('.tap-finger')) {
-      answer.insertAdjacentHTML('beforeend', '<span class="tap-finger" aria-hidden="true"><span class="lf-touch"></span><svg viewBox="0 0 32 40"><rect x="11" y="2" width="9" height="22" rx="4.5"/><path d="M7 20c0-2.5 2-4 4-4h12c3 0 5 2.2 5 5v6c0 6-4.5 11-10.5 11h-1C10.5 38 7 33 7 27z"/></svg></span>');
+      answer.insertAdjacentHTML('beforeend', '<span class="tap-finger" aria-hidden="true"><span class="lf-touch"></span><svg class="hint-hand"><use href="#i-hand"/></svg></span>');
     }
   }
 
