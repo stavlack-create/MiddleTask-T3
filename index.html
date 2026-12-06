@@ -444,6 +444,7 @@
       <p class="visually-hidden" id="sortKbdHint">במקלדת: עברו לפנייה עם Tab והקישו 1 לדחוף, 2 לפתוח או 3 להסתיים.</p>
 
       <div class="board">
+        <p class="sort-count" id="sortCount" aria-hidden="true"></p>
         <ul class="sort-list sort-pool" id="sortPool" data-zone="pool" aria-label="פניות שעוד לא מוינו"></ul>
         <div class="lanes" id="sortZones"></div>
         <div id="sortFeedback" aria-live="polite"></div>
@@ -574,7 +575,7 @@
           <li><span class="dot dot--red" aria-hidden="true"></span> דחוף מעבירים ראשון</li>
           <li><span class="dot dot--yellow" aria-hidden="true"></span> פתוח מעבירים עם "עד מתי"</li>
           <li><span class="dot dot--green" aria-hidden="true"></span> מה שהסתיים לא מעמיס על המחליף</li>
-          <li><b>מ</b> כל רשומה עונה על חמשת הממים</li>
+          <li><span class="dot dot--accent" aria-hidden="true"></span> כל רשומה עונה על חמשת הממים</li>
         </ul>
         <div class="submit-box">
           <button type="button" class="btn btn-main btn-lg" id="btnSubmit"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg> הגשת הלומדה</button>

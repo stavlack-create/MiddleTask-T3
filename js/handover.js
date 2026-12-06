@@ -224,4 +224,25 @@
     try { window.print(); } catch (err) { /* printing may be blocked in previews */ }
     document.body.classList.remove('print-sheet');
   });
+
+  /* Mobile: the field in focus "zooms in" – it takes the full row, its text grows,
+     and it is scrolled to the middle of the screen (like forms in phone apps). */
+  const narrow = window.matchMedia('(max-width: 760px)');
+  const FIELD = '.col-sm-4, .col-md-6, .note, #urgDeadlineChoice';
+  form.addEventListener('focusin', (e) => {
+    if (!narrow.matches) return;
+    const field = e.target.closest(FIELD);
+    if (!field) return;
+    form.querySelectorAll('.is-zoom').forEach((f) => { if (f !== field) f.classList.remove('is-zoom'); });
+    field.classList.add('is-zoom');
+    form.classList.add('has-zoom');
+    setTimeout(() => field.scrollIntoView({ block: 'center', behavior: REDUCED_MOTION ? 'auto' : 'smooth' }), 260);
+  });
+  form.addEventListener('focusout', (e) => {
+    const field = e.target.closest(FIELD);
+    if (field && !field.contains(e.relatedTarget)) {
+      field.classList.remove('is-zoom');
+      if (!form.querySelector('.is-zoom')) form.classList.remove('has-zoom');
+    }
+  });
 })();

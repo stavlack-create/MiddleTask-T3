@@ -4,6 +4,8 @@
    1. The state buttons on every case (main way, also on mobile)
    2. Drag (pointer events = mouse AND touch, from the handle)
    3. Keyboard: focus a case and press 1 / 2 / 3
+   Mobile (narrow screens): one case at a time, the three lanes in
+   one row right under it – drag the case or tap a lane.
    One attempt: each case is placed once. When all are placed,
    every case shows right/wrong + why, and the chapter completes.
    ========================================================== */
@@ -12,6 +14,9 @@
   const zonesWrap = document.getElementById('sortZones');
   const feedback = document.getElementById('sortFeedback');
   const live = document.getElementById('sortLive');
+  const board = pool.closest('.board');
+  const countEl = document.getElementById('sortCount');
+  const mobile = window.matchMedia('(max-width: 760px)');
   const stateKeys = Object.keys(STATES);
   const DRAG_THRESHOLD = 6;
   const HINTS = {
@@ -23,10 +28,22 @@
   zonesWrap.innerHTML = stateKeys.map((key) => `
     <div class="lane lane--${STATES[key].light}" data-zone="${key}">
       <h3 class="lane-title">${stateWord(key)}</h3>
+      <button type="button" class="lane-drop" data-to="${key}">${stateWord(key)}<span class="lane-count">0</span></button>
       <ul class="sort-list" aria-label="פניות במצב ${STATES[key].label}"></ul>
     </div>`).join('');
 
+  // Mobile deck: "case X of 6" and how many cases each lane holds
+  function updateDeck() {
+    const n = SORT_CARDS.length;
+    const left = pool.querySelectorAll('.sort-card').length;
+    countEl.textContent = left ? `פנייה ${n - left + 1} מתוך ${n}` : '';
+    zonesWrap.querySelectorAll('.lane').forEach((lane) => {
+      lane.querySelector('.lane-count').textContent = lane.querySelectorAll('.sort-card').length;
+    });
+  }
+
   function buildCards() {
+    board.classList.remove('is-revealed');
     pool.innerHTML = '';
     zonesWrap.querySelectorAll('.sort-list').forEach((l) => (l.innerHTML = ''));
     clearFeedback(feedback);
@@ -49,6 +66,7 @@
       pool.appendChild(li);
       label(li);
     });
+    updateDeck();
   }
 
   function label(card) {
@@ -73,12 +91,15 @@
     if (data) Scorm.recordAnswer(data.scormId, STATES[zoneKey].label, zoneKey === data.answer);
     live.textContent = `הפנייה הועברה ל${STATES[zoneKey].label}.`;
     label(card);
+    updateDeck();
     if (pool.querySelectorAll('.sort-card').length === 0) reveal(true);
   }
 
   // Shows right/wrong on every card + a summary, then completes the chapter
   function reveal(complete) {
     revealed = true;
+    board.classList.add('is-revealed');
+    updateDeck();
     let correct = 0;
     SORT_CARDS.forEach((d) => {
       const card = document.querySelector(`.sort-card[data-id="${d.id}"]`);
@@ -97,10 +118,15 @@
     if (complete) Progress.complete('practice');
   }
 
-  function summary() {}
-
   // ---- Buttons ----
   document.getElementById('practice').addEventListener('click', (e) => {
+    // Mobile: tapping a lane places the case that is on top of the deck
+    const drop = e.target.closest('.lane-drop');
+    if (drop) {
+      const top = pool.querySelector('.sort-card');
+      if (top && mobile.matches) moveCard(top, drop.dataset.to);
+      return;
+    }
     const btn = e.target.closest('.sort-to');
     if (!btn) return;
     const card = btn.closest('.sort-card');

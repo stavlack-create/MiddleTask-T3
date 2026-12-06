@@ -189,7 +189,8 @@
   topBtn.type = 'button';
   topBtn.className = 'ed-copy js-copy-notes';
   topBtn.innerHTML = `העתקת הערות <span class="eb-count js-note-count">0</span>`;
-  document.querySelector('.topbar').insertBefore(topBtn, document.getElementById('themeToggle'));
+  const themeBtn = document.getElementById('themeToggle');
+  themeBtn.parentNode.insertBefore(topBtn, themeBtn);
 
   const clearBtn = document.createElement('button');
   clearBtn.type = 'button';

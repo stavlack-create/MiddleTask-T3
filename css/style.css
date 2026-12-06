@@ -106,6 +106,7 @@ b, strong { color: var(--heading); font-weight: 600; }
 
 /* ---------- state markers (meaning = color + text) ---------- */
 .dot { width: .62em; height: .62em; border-radius: 50%; display: inline-block; flex: none; }
+.dot--accent { background: var(--primary); }
 .dot--red { background: var(--red); } .dot--yellow { background: var(--yellow); } .dot--green { background: var(--green); }
 .sw { display: inline-flex; align-items: center; gap: .4rem; font-weight: 600; padding: .2rem .75rem; border-radius: 999px; font-size: 14px; background: var(--surface); box-shadow: var(--sh-card); }
 .sw--red { color: var(--red-ink); } .sw--yellow { color: var(--yellow-ink); } .sw--green { color: var(--green-ink); }
@@ -455,7 +456,7 @@ main { display: grid; gap: 0; padding-bottom: 24px; }
 .sort-card.is-correct { border-color: var(--green); }
 .sort-card.is-wrong { border-color: var(--red); animation: shake .4s; }
 .sort-card.is-dragging { opacity: .35; }
-.sort-ghost { position: fixed; top: 0; left: 0; z-index: 3000; pointer-events: none; box-shadow: var(--glow); rotate: -2deg; }
+.sort-ghost { position: fixed; top: 0; left: 0; z-index: 3000; pointer-events: none; box-shadow: var(--glow); rotate: -2deg; animation: none !important; transition: none !important; } /* the card's entry animation would pin the ghost in place */
 .sort-grip { color: var(--muted); }
 .sort-body { flex: 1; display: grid; gap: 8px; }
 .sort-text { color: var(--heading); font-size: 16px; font-weight: 500; }
@@ -470,6 +471,7 @@ main { display: grid; gap: 0; padding-bottom: 24px; }
 .sort-to:hover { border-color: var(--primary); background: var(--primary-soft); }
 #sortReset { margin-top: 20px; }
 .sort-actions { display: none; }
+.sort-count, .lane-drop { display: none; }
 
 /* ==========================================================
    5 · SIMULATOR
@@ -590,7 +592,6 @@ img.noa, img.st-face { display: block; object-fit: cover; object-position: cente
 .finale-score:empty { display: none; }
 .recap { list-style: none; padding: 0; margin: 24px 0 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .recap li { display: flex; align-items: center; gap: .6rem; background: var(--surface); padding: 12px 16px; border-radius: var(--r-card); color: var(--heading); font-size: 16px; box-shadow: var(--sh-card); }
-.recap b { color: var(--ink-accent); }
 
 /* ---------- toast ---------- */
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 160%); opacity: 0; z-index: 1500; display: flex; align-items: center; gap: .6rem; background: var(--surface); color: var(--heading); padding: 10px 22px 10px 12px; border-radius: 999px; box-shadow: var(--sh-lift); font-size: 14px; font-weight: 600; transition: transform .4s var(--ease), opacity .3s; pointer-events: none; }
@@ -1205,4 +1206,61 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .steps, .nav-bars span, .nav-scrim { transition: none; }
+}
+
+/* ==========================================================
+   Mobile sorting: one case at a time, the lanes in one row under it
+   (desktop layout is unchanged)
+   ========================================================== */
+@media (max-width: 760px) {
+  .board:not(.is-revealed) .sort-count { display: block; margin: 0 0 10px; text-align: center; font-size: 15px; font-weight: 600; color: var(--text); }
+  .board:not(.is-revealed) .sort-pool { margin-bottom: 14px; }
+  .board:not(.is-revealed) .sort-pool .sort-card:not(:first-child) { display: none; }
+  .board:not(.is-revealed) .sort-pool .sort-card { animation: reveal .35s var(--ease) both; min-height: 96px; align-items: center; }
+  .board:not(.is-revealed) .lanes { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .board:not(.is-revealed) .lane { min-height: 0; padding: 0; }
+  .board:not(.is-revealed) .lane-title, .board:not(.is-revealed) .lane .sort-list { display: none; }
+  .board:not(.is-revealed) .lane-drop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 104px; padding: 10px 4px; border: 0; background: transparent; color: var(--heading); cursor: pointer; }
+  .lane-drop .sw { font-size: 16px; font-weight: 700; padding: .3rem .8rem; }
+  .lane-count { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--text); }
+  .lane.is-over .lane-count { border-color: var(--primary); }
+}
+
+/* ==========================================================
+   Mobile handover form: compact, most of it in one screen;
+   the focused field zooms in (desktop layout is unchanged)
+   ========================================================== */
+@media (max-width: 760px) {
+  .ho-layout { gap: 20px; }
+  .say-row--stack { margin: 4px 0 14px; }
+  .say-row--stack .say-face { width: 56px; height: 56px; }
+  .today { gap: 8px; }
+  .today li { padding: 10px 14px; font-size: 15px; }
+  .today b { font-size: 16px; }
+  .sheet { padding: 16px; }
+  .sheet-head { margin-bottom: 12px; padding-bottom: 10px; }
+  .sheet-head img { height: 22px; }
+  .sheet-title { font-size: 18px; }
+  .sheet .row { margin-inline: -5px; row-gap: 10px; }
+  .sheet .row > * { padding-inline: 5px; transition: width .25s var(--ease); }
+  .sheet > .row > .col-sm-4 { width: 33.333%; }
+  .sheet-block .row > .col-md-6 { width: 50%; }
+  .sheet-block .row > #urgDeadlineChoice { width: 100%; }
+  .sheet-block { padding: 12px; margin-top: 14px; }
+  .sheet-block legend { margin-bottom: 8px; }
+  .sheet .form-label { margin-bottom: 4px; }
+  .sheet .form-control { padding: 10px 12px; font-size: 16px; transition: font-size .25s var(--ease), padding .25s var(--ease), border-color .2s, box-shadow .2s; }
+  .note { margin-top: 10px; }
+  .note-input { min-height: 84px; }
+  .note-msg { min-height: 0; }
+  .time-chip { min-height: 44px; }
+  /* zoom-in on the field in focus */
+  .sheet .row > .is-zoom { width: 100% !important; }
+  .sheet .is-zoom .form-label { font-size: 16px; color: var(--ink-accent); }
+  .sheet .is-zoom .form-control { font-size: 19px; padding: 14px 16px; }
+  .sheet .is-zoom .note-input { min-height: 140px; }
+  .sheet.has-zoom .row > :not(.is-zoom), .sheet.has-zoom .note:not(.is-zoom), .sheet.has-zoom legend { opacity: .6; transition: opacity .2s; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .sheet .row > *, .sheet .form-control { transition: none; }
 }
