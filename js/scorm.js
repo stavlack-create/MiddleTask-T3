@@ -210,6 +210,31 @@ const Scorm = (function () {
     if (!text) return;
     box.querySelector('.lms-notice-text').textContent = text;
     box.hidden = false;
+    addNoticeChip(text);
+  }
+
+  /* Mobile: the notice becomes a small icon in the top bar. It opens by
+     itself for a few seconds on arrival, then folds back into the icon;
+     a tap opens it again. (On desktop the notice stays in the hero.) */
+  function addNoticeChip(text) {
+    const actions = document.querySelector('.topbar-actions');
+    if (!actions) return;
+    actions.insertAdjacentHTML('afterbegin', `
+      <button type="button" class="notice-chip" id="noticeChip" aria-expanded="false" aria-controls="noticePop" aria-label="${text}">
+        <svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg>
+      </button>`);
+    document.querySelector('.topbar').insertAdjacentHTML('beforeend', `<p class="notice-pop" id="noticePop" role="status" hidden>${text}</p>`);
+    const chip = document.getElementById('noticeChip');
+    const pop = document.getElementById('noticePop');
+    let timer = null;
+    const show = (open) => {
+      clearTimeout(timer);
+      pop.hidden = !open;
+      chip.setAttribute('aria-expanded', String(open));
+      if (open) timer = setTimeout(() => show(false), 4000);
+    };
+    chip.addEventListener('click', () => show(pop.hidden));
+    if (window.matchMedia('(max-width: 760px)').matches) setTimeout(() => show(true), 600);
   }
 
   /* ---------- First answers + interactions ---------- */
