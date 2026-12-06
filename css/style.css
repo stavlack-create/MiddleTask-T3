@@ -1383,7 +1383,8 @@ body.has-resume-pop { overflow: hidden; }
   .hero--v3 .hero-title { margin: 0 0 12px; }
   .hero--v3 .hero-lead { margin: 0; }
   .hero--v3 .hero-title, .hero--v3 .hero-lead { text-align: center; }
-  .hero--v3 .hero-noa { margin-top: auto; padding-top: 28px; }
+  .hero--v3 .hero-inner { justify-content: center; } /* the whole block sits in the middle; extra height is split above and below */
+  .hero--v3 .hero-noa { margin-top: 0; padding-top: 30px; }
   .hero--v3 .scene { height: 210px; margin-top: 4px; flex: none; }
   .hero--v3 .deskphone { bottom: 0; transform: perspective(900px) rotateX(14deg) scale(.66); transform-origin: 50% 100%; }
   .hero--v3 .phone-halo { width: 200px; height: 200px; margin-left: -100px; bottom: 0; }
