@@ -598,14 +598,18 @@ img.noa, img.st-face { display: block; object-fit: cover; object-position: cente
 .toast.is-on { transform: translate(-50%, 0); opacity: 1; }
 
 /* ---------- footer ---------- */
-.site-footer { padding: 40px 0 48px; font-size: 14px; color: var(--muted); }
-.footer-inner { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
-.footer-inner > img { height: 28px; width: auto; }
-.footer-inner p { margin: 0; flex: 1; min-width: 260px; }
+.site-footer { padding: 14px 0 18px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+.footer-inner { display: flex; gap: 6px 18px; align-items: center; flex-wrap: wrap; justify-content: center; text-align: center; }
+.footer-inner p { margin: 0; }
+.footer-credits summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; }
+.footer-credits summary::-webkit-details-marker { display: none; }
+.footer-credits[open] { flex-basis: 100%; order: 3; }
+.footer-credits[open] summary { margin-bottom: 4px; }
 .site-footer .btn-text--light { border-color: var(--primary); color: var(--ink-accent); }
 
 /* ---------- editor mode ---------- */
 .footer-editor { color: var(--muted); font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.footer-editor[hidden] { display: none; }
 .footer-editor:hover { color: var(--primary-dark); }
 .editor-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: max-content; z-index: 1600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; max-width: calc(100% - 24px); padding: 8px 10px; background: #0F172A; color: #E2E8F0; border-radius: 14px; box-shadow: 0 20px 40px -12px rgba(15, 23, 42, .55); font-size: 14px; }
 .eb-tag { font-weight: 700; color: #FDE047; padding: 0 8px; }
@@ -874,13 +878,13 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 @media (max-width: 760px) { .submit-box { align-items: center; text-align: center; } }
 
 /* ---- LMS notice (outside the LMS / review mode) ---- */
-.lms-notice { position: absolute; top: calc(var(--bar-h) + var(--bar-gap) + 14px); left: 50%; transform: translateX(-50%); z-index: 5; margin: 0; display: inline-flex; align-items: center; gap: 8px; width: max-content; max-width: calc(100% - 32px); padding: 8px 16px; border-radius: 999px; font-size: .9rem; font-weight: 500; line-height: 1.4; color: var(--yellow-ink); background: #FFFBEB; border: 1px solid rgba(245, 158, 11, .45); box-shadow: var(--sh-card); }
+.lms-notice { position: absolute; top: calc(var(--bar-h) + var(--bar-gap) + 12px); left: 50%; transform: translateX(-50%); z-index: 5; margin: 0; display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 32px); padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 500; line-height: 1.4; color: var(--yellow-ink); background: #FFFBEB; border: 1px solid rgba(245, 158, 11, .35); }
 .lms-notice[hidden] { display: none; }
-.lms-notice .ic { width: 18px; height: 18px; flex: none; }
+.lms-notice .ic { width: 15px; height: 15px; flex: none; }
 .lms-notice[data-kind="review"] { color: var(--primary-dark); background: #F0F9FF; border-color: rgba(14, 165, 233, .4); }
 [data-theme="dark"] .lms-notice { background: #2A2110; }
 [data-theme="dark"] .lms-notice[data-kind="review"] { color: #7DD3FC; background: #0C2235; }
-@media (max-width: 600px) { .lms-notice { width: calc(100% - 32px); border-radius: 14px; font-size: .85rem; } .hero:has(.lms-notice:not([hidden])) { padding-top: calc(var(--bar-h) + var(--bar-gap) + 104px); } }
+@media (max-width: 600px) { .hero:has(.lms-notice:not([hidden])) { padding-top: calc(var(--bar-h) + var(--bar-gap) + 56px); } }
 .submit-note.is-error { color: var(--red-ink); font-weight: 600; }
 
 /* ==========================================================
@@ -1070,11 +1074,22 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
   .ex-layout { grid-template-columns: 1fr; gap: 28px; }
 }
 @media (max-width: 600px) {
-  .hero-noa .say-face { width: 60px; height: 60px; }
+  /* Mobile hero: compact title, Noa and the toggle full width, a smaller phone right under them */
+  .hero--v3 .hero-inner { gap: 4px; }
+  .hero--v3 .hero-title { margin-bottom: 10px; }
+  .ht-1 { font-size: 1.7rem; }
+  .ht-2 { font-size: 2.5rem; }
+  .hero--v3 .hero-lead { font-size: 17px; margin-bottom: 20px; }
+  .hero-noa { gap: 12px; }
+  .hero-noa .say-face { width: 56px; height: 56px; }
+  .hero-talk { max-width: none; }
+  .hero-bubble { padding: 14px 18px; }
   .hero-bubble .bubble-ask { font-size: 18px; }
-  .pt-opt { font-size: 15px; }
-  .hero--v3 .deskphone { margin-left: -118px; bottom: 40px; }
-  .hero--v3 .scene { height: 340px; }
+  .path-toggle { margin-top: 14px; margin-inline-start: -68px; }
+  .pt-opt { font-size: 16px; min-height: 50px; }
+  .hero--v3 .scene { height: 270px; margin-top: 8px; }
+  .hero--v3 .deskphone { width: 236px; margin-left: -118px; bottom: 12px; transform: perspective(900px) rotateX(14deg) scale(.8); }
+  .phone-halo { width: 240px; height: 240px; margin-left: -120px; bottom: 10px; }
   .time-chips { flex-wrap: wrap; }
 }
 

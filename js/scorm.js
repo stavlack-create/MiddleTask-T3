@@ -184,10 +184,10 @@ const Scorm = (function () {
     if (!box) return;
     let text = '';
     if (!connected) {
-      text = 'מצב תצוגה: הלומדה לא מחוברת למערכת למידה. ההתקדמות נשמרת רק בדפדפן הזה.';
+      text = 'מצב תצוגה · לא מחובר למערכת למידה';
       box.dataset.kind = 'offline';
     } else if (reviewMode) {
-      text = 'מצב צפייה: אפשר לעבור על הלומדה, התשובות לא נשמרות.';
+      text = 'מצב צפייה · התשובות לא נשמרות';
       box.dataset.kind = 'review';
       const submit = document.querySelector('.submit-box');
       if (submit) submit.hidden = true;
