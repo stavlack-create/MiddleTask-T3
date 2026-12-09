@@ -40,9 +40,18 @@
     }
   }
 
+  /* A pointing hand taps between the two options until the learner chooses
+     (mobile and desktop); it goes away on the first choice */
+  const chooseHint = document.createElement('span');
+  chooseHint.className = 'choose-hint';
+  chooseHint.setAttribute('aria-hidden', 'true');
+  chooseHint.innerHTML = '<span class="ch-touch"></span><svg class="hint-hand"><use href="#i-hand"/></svg>';
+  if (!Progress.introDone()) toggle.appendChild(chooseHint);
+
   toggle.addEventListener('click', (e) => {
     const o = e.target.closest('.pt-opt');
     if (!o || o.disabled) return;
+    chooseHint.remove();
     mark(o.dataset.path);
     Progress.previewPath(path);
     ring();

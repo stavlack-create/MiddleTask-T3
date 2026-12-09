@@ -936,6 +936,22 @@ body.is-overview .topbar, body.is-overview .editor-bar { display: none; }
 .pt-opt { position: relative; z-index: 1; flex: 1; min-height: 64px; border: 0; border-radius: 999px; background: transparent; font-size: 20px; font-weight: 700; color: var(--heading); transition: color .3s, transform .2s; }
 .pt-opt:not(:disabled):hover { transform: translateY(-1px); }
 .pt-opt[aria-checked="true"] { color: #fff; }
+/* "choose" hint: a pointing hand taps "כן, חדשים", then "לא, רק ריענון" (hero.js) */
+.choose-hint { position: absolute; z-index: 2; top: 50%; left: 72%; width: 52px; height: 60px; margin: 4px 0 0 -14px; pointer-events: none; animation: chooseMove 3.6s var(--ease) infinite; }
+.choose-hint .hint-hand { position: absolute; top: 10px; left: 6px; width: 38px; height: 44px; filter: drop-shadow(0 3px 4px rgba(15, 23, 42, .3)); }
+.ch-touch { position: absolute; top: -6px; left: -2px; width: 34px; height: 34px; border-radius: 50%; background: rgba(2, 132, 199, .28); opacity: 0; animation: chooseTap 3.6s var(--ease) infinite; }
+@keyframes chooseMove {
+  0% { left: 72%; opacity: 0; transform: translateY(10px); }
+  10% { left: 72%; opacity: 1; transform: none; }
+  20% { left: 72%; transform: scale(.92); } 26% { left: 72%; transform: none; }
+  52% { left: 28%; } 62% { left: 28%; transform: scale(.92); } 68% { left: 28%; transform: none; }
+  86% { left: 28%; opacity: 1; } 100% { left: 28%; opacity: 0; }
+}
+@keyframes chooseTap {
+  0%, 16% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(1); } 30% { opacity: 0; transform: scale(1.5); }
+  58% { opacity: 0; transform: scale(.4); } 62% { opacity: 1; transform: scale(1); } 72%, 100% { opacity: 0; transform: scale(1.5); }
+}
+@media (prefers-reduced-motion: reduce) { .choose-hint, .ch-touch { animation: none; } .choose-hint { left: 72%; } }
 .path-toggle.is-locked .pt-opt { cursor: default; }
 .path-toggle.is-locked .pt-opt[aria-checked="false"] { color: var(--muted); }
 .hero--v3 .hero-resume { margin-top: 16px; }
