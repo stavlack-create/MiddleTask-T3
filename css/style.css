@@ -1468,3 +1468,6 @@ body.has-resume-pop { overflow: hidden; }
 .pass-error { min-height: 22px; margin: 6px 0 10px; font-size: 14px; font-weight: 600; color: #B91C1C; }
 [data-theme="dark"] .pass-error { color: #FCA5A5; }
 .pass-actions { display: flex; gap: 10px; }
+
+/* Video captions (Hebrew, on by default) */
+#storyVideo::cue { font-family: Rubik, sans-serif; font-size: 1.05em; line-height: 1.4; color: #fff; background: rgba(15, 23, 42, .78); }
