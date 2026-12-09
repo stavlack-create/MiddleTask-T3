@@ -127,6 +127,7 @@ b, strong { color: var(--heading); font-weight: 600; }
 .logo-on-dark { display: none; }
 [data-theme="dark"] .logo-on-dark { display: inline; }
 [data-theme="dark"] .logo-on-light { display: none; }
+.topbar-nav { display: flex; justify-content: center; min-width: 0; }
 .steps { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 2px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
 .steps::-webkit-scrollbar { display: none; }
 .steps li { flex: none; }
@@ -530,7 +531,7 @@ img.noa, img.st-face { display: block; object-fit: cover; object-position: cente
 .sheet-head img { height: 26px; width: auto; }
 [data-theme="dark"] .sheet-head img { filter: brightness(0) invert(1); }
 .sheet-title { font-size: 20px; font-weight: 700; color: var(--heading); margin: 0; }
-.form-label { font-weight: 500; color: var(--heading); font-size: 14px; }
+.form-label { line-height: 1.2; font-weight: 500; color: var(--heading); font-size: 14px; }
 .form-control, .form-select { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 16px; background: var(--bg-section); color: var(--heading); transition: border-color .2s, box-shadow .2s; font-size: 16px; }
 .form-control:focus, .form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(14, 165, 233, .15); background: var(--surface); }
 .form-control.is-invalid, .form-select.is-invalid { border-color: var(--red); }
@@ -1438,3 +1439,32 @@ body.has-resume-pop { overflow: hidden; }
 @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
   .tap-finger, .tap-finger .lf-touch { animation: none !important; }
 }
+
+/* ===== Offline indication (outside the LMS): quiet chip + small explanation ===== */
+.offline-chip { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid rgba(180, 83, 9, .3); background: #FFFBEB; color: #92400E; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.offline-chip:hover { background: #FEF3C7; }
+.offline-chip:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.oc-dot { width: 8px; height: 8px; border-radius: 50%; background: #D97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, .18); }
+.offline-pop { position: absolute; top: calc(100% + 8px); inset-inline-end: 12px; z-index: 40; width: min(300px, calc(100vw - 24px)); padding: 12px 14px; border-radius: 14px; background: #FFEDD5; border: 1px solid rgba(234, 88, 12, .28); box-shadow: var(--sh-card); animation: reveal .25s var(--ease) both; }
+.offline-pop[hidden] { display: none; }
+.op-title { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #9A3412; }
+.op-text { margin: 0; font-size: 14px; line-height: 1.5; color: #7C2D12; }
+[data-theme="dark"] .offline-chip { background: #2A2110; color: #FCD34D; border-color: rgba(252, 211, 77, .3); }
+[data-theme="dark"] .offline-pop { background: #33200F; border-color: rgba(253, 186, 116, .3); }
+[data-theme="dark"] .op-title { color: #FDBA74; }
+[data-theme="dark"] .op-text { color: #FED7AA; }
+@media (max-width: 600px) { .offline-chip { height: 32px; padding: 0 10px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .offline-pop { animation: none; } }
+/* Handover sheet: keep the stacked rows and spacing the team approved (Bootstrap g-3 gutters → plain 1rem gap) */
+.sheet .row.g-3 { --bs-gutter-y: 0; row-gap: 1rem; }
+.sheet .form-label { display: block; }
+
+/* ===== Editor password (team only) ===== */
+.pass-pop { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 20px; background: rgba(15, 23, 42, .55); }
+.pass-card { width: min(340px, 100%); padding: 24px; border-radius: var(--r-panel); background: var(--surface); box-shadow: var(--sh-lift); }
+.pass-title { margin: 0 0 14px; font-size: 20px; font-weight: 700; color: var(--heading); }
+.pass-input { height: 46px; padding: 0 14px; border-radius: 12px; border: 1px solid #CBD5E1; background: var(--bg-section); }
+.pass-input:focus-visible { outline: 3px solid var(--primary); outline-offset: 1px; }
+.pass-error { min-height: 22px; margin: 6px 0 10px; font-size: 14px; font-weight: 600; color: #B91C1C; }
+[data-theme="dark"] .pass-error { color: #FCA5A5; }
+.pass-actions { display: flex; gap: 10px; }

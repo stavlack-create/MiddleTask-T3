@@ -192,10 +192,12 @@ const Scorm = (function () {
     });
   }
 
-  /* Outside the LMS the lomda simply runs (progress stays in the browser) –
-     no notice, by the team's choice; the guidelines only ask that it runs.
+  /* Outside the LMS the lomda runs fully, with a quiet indication (stage 2:
+     "continue to work outside the LMS with a suitable indication"): a small
+     "מצב תצוגה" chip in the top bar that explains itself on click.
      Review mode → "view only" notice + no submit button. */
   function showLmsNotice() {
+    if (!connected) { addOfflineChip(); return; }
     const box = document.getElementById('lmsNotice');
     if (!box) return;
     let text = '';
@@ -233,6 +235,28 @@ const Scorm = (function () {
     };
     chip.addEventListener('click', () => show(pop.hidden));
     if (window.matchMedia('(max-width: 760px)').matches) setTimeout(() => show(true), 600);
+  }
+
+  /* Offline chip: a dot + "מצב תצוגה"; click/Enter opens a short explanation,
+     Esc or a click elsewhere closes it. It never opens by itself. */
+  function addOfflineChip() {
+    const actions = document.querySelector('.topbar-actions');
+    if (!actions) return;
+    actions.insertAdjacentHTML('afterbegin', `
+      <button type="button" class="offline-chip" id="offlineChip" aria-expanded="false" aria-controls="offlinePop">
+        <span class="oc-dot" aria-hidden="true"></span><span class="oc-text">מצב תצוגה</span>
+      </button>`);
+    document.querySelector('.topbar').insertAdjacentHTML('beforeend', `
+      <div class="offline-pop" id="offlinePop" role="dialog" aria-label="מצב תצוגה" hidden>
+        <p class="op-title">לא מחובר למערכת הלמידה</p>
+        <p class="op-text">אפשר לעבור על הכול. ההתקדמות נשמרת רק בדפדפן הזה, והציון לא נשלח.</p>
+      </div>`);
+    const chip = document.getElementById('offlineChip');
+    const pop = document.getElementById('offlinePop');
+    const show = (open) => { pop.hidden = !open; chip.setAttribute('aria-expanded', String(open)); };
+    chip.addEventListener('click', (e) => { e.stopPropagation(); show(pop.hidden); });
+    document.addEventListener('click', (e) => { if (!pop.hidden && !pop.contains(e.target)) show(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { show(false); chip.focus(); } });
   }
 
   /* ---------- First answers + interactions ---------- */

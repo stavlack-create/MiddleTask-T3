@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>מעבירים משמרת ושומרים על הרצף – One Pager</title>
+  <title>מעבירים משמרת ושומרים על הרצף | קישורים – מרכז תפעול</title>
   <meta name="description" content="לומדה קצרה למוקדנים חדשים במוקד קישורים: איך להעביר משמרת, לזהות פניות דחופות ופתוחות ולמסור למחליף תמונת מצב ברורה.">
   <meta name="author" content="נוי וסתיו – קבוצה 28, קורס תכנות 3">
   <meta name="theme-color" content="#0b1450">
@@ -12,8 +12,8 @@
   <meta property="og:title" content="מעבירים משמרת ושומרים על הרצף">
   <meta property="og:description" content="סוף המשמרת הוא לא סוף הטיפול בפניות. לומדה קצרה על העברת משמרת מדויקת.">
 
-  <!-- Bootstrap 5 RTL grid + form base (MIT license) -->
-  <link rel="stylesheet" href="css/bootstrap-lite.css">
+  <!-- Bootstrap 5.3.3 RTL (MIT license) – local copy, so the SCORM package also runs offline -->
+  <link rel="stylesheet" href="css/bootstrap.rtl.min.css">
   <!-- Google Font: Rubik (OFL license) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,7 +202,9 @@
 
 <header class="topbar">
   <a class="topbar-logo" href="#top"><img class="logo-on-light" src="assets/logo-dark.svg" alt="קישורים – מרכז תפעול" width="118" height="32"><img class="logo-on-dark" src="assets/logo.svg" alt="" width="118" height="32"></a>
-  <ol class="steps" id="steps" aria-label="התקדמות בלומדה"></ol>
+  <nav class="topbar-nav" aria-label="ניווט בין פרקי הלומדה">
+    <ol class="steps" id="steps"></ol>
+  </nav>
   <div class="topbar-actions">
     <button type="button" class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="מצב כהה"><svg class="ic" aria-hidden="true"><use href="#i-moon"/></svg></button>
     <!-- Mobile only: opens the chapter list as a menu -->
@@ -498,9 +500,9 @@
             <fieldset class="sheet-block sheet-block--red">
               <legend><span class="dot dot--red" aria-hidden="true"></span> דחוף · לטפל קודם</legend>
               <div class="row g-3">
-                <div class="col-md-6"><label for="urgCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="urgCustomer" required autocomplete="off" maxlength="200"></div>
-                <div class="col-md-6" id="urgDeadlineText"><label for="urgAction" class="form-label">עד מתי</label><input type="text" class="form-control" id="urgAction" required autocomplete="off" maxlength="200"></div>
-                <div class="col-md-6" id="urgDeadlineChoice" hidden>
+                <div class="col-12"><label for="urgCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="urgCustomer" required autocomplete="off" maxlength="200"></div>
+                <div class="col-12" id="urgDeadlineText"><label for="urgAction" class="form-label">עד מתי</label><input type="text" class="form-control" id="urgAction" required autocomplete="off" maxlength="200"></div>
+                <div class="col-12" id="urgDeadlineChoice" hidden>
                   <p class="form-label" id="urgChoiceLabel">עד מתי לשבץ טכנאי?</p>
                   <div class="time-chips" role="radiogroup" aria-labelledby="urgChoiceLabel">
                     <button type="button" role="radio" aria-checked="false" class="time-chip" data-time="15:00">15:00</button>
@@ -522,8 +524,8 @@
             <fieldset class="sheet-block sheet-block--yellow">
               <legend><span class="dot dot--yellow" aria-hidden="true"></span> פתוח</legend>
               <div class="row g-3">
-                <div class="col-md-6"><label for="openCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="openCustomer" required autocomplete="off" maxlength="200"></div>
-                <div class="col-md-6"><label for="openAction" class="form-label">עד מתי</label><input type="text" class="form-control" id="openAction" required autocomplete="off" maxlength="200"></div>
+                <div class="col-12"><label for="openCustomer" class="form-label">לקוח</label><input type="text" class="form-control" id="openCustomer" required autocomplete="off" maxlength="200"></div>
+                <div class="col-12"><label for="openAction" class="form-label">עד מתי</label><input type="text" class="form-control" id="openAction" required autocomplete="off" maxlength="200"></div>
               </div>
               <div class="note" data-note="open">
                 <label for="openNote" class="form-label">מה אבי צריך לדעת?</label>
@@ -603,7 +605,7 @@
     <p class="footer-line">© 2026 נוי וסתיו · קבוצה 28 · תכנות 3 · "קישורים" הוא לקוח מדומה</p>
     <details class="footer-credits">
       <summary>קרדיטים</summary>
-      <p>Bootstrap 5.3 (MIT) · pipwerks SCORM API Wrapper, Philip Hutchison (MIT) · פונטים Rubik ו-Heebo (OFL) · תמונות: Google Gemini · לוגו ואייקונים: Claude · דמות נועה: סופקה על ידי הצוות. מתועדים בנספח AI.</p>
+      <p>Bootstrap 5.3.3 (MIT) · pipwerks SCORM API Wrapper, Philip Hutchison (MIT) · פונטים Rubik, Heebo ו-Amatic SC (OFL) · לוגו ואייקונים: Claude · דמות נועה וסרטון הפתיחה: הצוות. מתועדים בנספח AI.</p>
     </details>
     <a class="footer-editor" href="#overview">כל המסכים</a> <a class="footer-editor" href="#editor">מצב עורך</a>
   </div>

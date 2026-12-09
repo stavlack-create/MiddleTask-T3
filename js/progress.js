@@ -26,7 +26,13 @@ const Progress = (function () {
      nothing is saved and nothing scrolls by itself. */
   /* Inside the LMS the editor views are switched off (SCORM_SPEC.md, part 6) */
   const inLms = typeof Scorm !== 'undefined' && Scorm.connected;
-  const EDITOR = !inLms && (location.hash === '#editor' || location.hash === '#overview');
+  const editorHash = !inLms && (location.hash === '#editor' || location.hash === '#overview');
+  /* The editor views are for the team: they open only after the team password (once per browser tab).
+     A light gate for learners, not real security – the code is public. */
+  let editorOk = false;
+  try { editorOk = sessionStorage.getItem('kishurim-editor-ok') === '1'; } catch (e) { /* storage blocked */ }
+  const EDITOR = editorHash && editorOk;
+  if (editorHash && !editorOk) document.addEventListener('DOMContentLoaded', askEditorPassword);
   /* The chapters depend on the learner's path (chosen in the hero).
      Before the choice the list is empty; learners from stage 2 (no path saved) continue as "new". */
   const savedDone = read(KEY, []);
@@ -244,5 +250,50 @@ const Progress = (function () {
   }
 
   init();
+  /* Small password dialog for #editor / #overview. Right → remember for this tab and reload into the
+     editor; cancel/Esc → back to the regular lomda. */
+  function askEditorPassword() {
+    const PASS = 'תכנות 3';
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="pass-pop" id="passPop" role="dialog" aria-modal="true" aria-labelledby="passTitle">
+        <form class="pass-card" id="passForm" novalidate>
+          <p class="pass-title" id="passTitle">מצב עורך</p>
+          <label class="form-label" for="passInput">סיסמה לצוות</label>
+          <input class="form-control pass-input" id="passInput" type="password" autocomplete="off" aria-describedby="passError">
+          <p class="pass-error" id="passError" role="alert"></p>
+          <div class="pass-actions">
+            <button type="submit" class="btn btn-main">כניסה</button>
+            <button type="button" class="btn-text" id="passCancel">ביטול</button>
+          </div>
+        </form>
+      </div>`);
+    const pop = document.getElementById('passPop');
+    const input = document.getElementById('passInput');
+    const error = document.getElementById('passError');
+    const leave = () => { pop.remove(); history.replaceState(null, '', location.pathname + location.search); };
+    document.getElementById('passForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value.replace(/\s+/g, ' ').trim() === PASS) {
+        try { sessionStorage.setItem('kishurim-editor-ok', '1'); } catch (err) { /* storage blocked */ }
+        window.location.reload();
+      } else {
+        error.textContent = 'הסיסמה לא נכונה.';
+        input.setAttribute('aria-invalid', 'true');
+        input.select();
+      }
+    });
+    document.getElementById('passCancel').addEventListener('click', leave);
+    pop.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') leave();
+      if (e.key === 'Tab') { // keep focus inside the dialog
+        const f = [...pop.querySelectorAll('input, button')];
+        const i = f.indexOf(document.activeElement);
+        if (e.shiftKey && i === 0) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      }
+    });
+    input.focus();
+  }
+
   return { renderFinale, complete, completeIntro, previewPath, get path() { return path; }, go, scrollTo, nextOpenId, editor: EDITOR, isDone: (id) => (EDITOR && id === 'story') || done.has(id), introDone: () => !EDITOR && intro };
 })();

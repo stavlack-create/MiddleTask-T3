@@ -1,52 +1,80 @@
-# מעבירים משמרת ושומרים על הרצף – גרסה סופית
-לומדה למוקדנים חדשים במרכז התפעול "קישורים".
-קורס תכנות 3 · מטלת אמצע · שלב 1 · קבוצה 28 · נוי וסתיו
+# מעבירים משמרת ושומרים על הרצף
+לומדה למוקדנים במרכז התפעול "קישורים" (לקוח מדומה): איך מעבירים משמרת כך שאף פנייה לא נופלת בין הכיסאות.
+קורס תכנות 3 · מטלת אמצע (שלבים 1–3) · קבוצה 28 · נוי אמזלג וסתיו לק · 2026
+
+## איך מריצים
+- **ב-Moodle:** מעלים את קובץ ה-zip כפעילות SCORM (חבילת SCORM 1.2). הלומדה שולפת את שם הלומד, מדווחת את המסלול ואת התשובות כאינטראקציות, ושולחת ציון וסטטוס מעבר בלחיצה על "הגשת הלומדה".
+- **מחוץ ל-LMS:** פותחים את `index.html` בדפדפן, או את האתר החי: https://stavlack-create.github.io/MiddleTask-T3/
+  בסרגל העליון מופיע שבב "מצב תצוגה". ההתקדמות נשמרת רק בדפדפן, והציון לא נשלח.
+- **קוד המקור:** https://github.com/stavlack-create/MiddleTask-T3
+
+## מבנה הלומדה
+- **מסך פתיחה:** נועה, אחראית המשמרת, שואלת "אתם חדשים במוקד?". הלומד בוחר מסלול ועונה לטלפון.
+- **פרק 1 (משותף לשני המסלולים):** סרטון סיפור המקרה.
+- **מסלול חדשים:**
+  - 2: מצבי הפניות
+  - 3: חמשת הממים, עם תרגול "איזה מ' חסר"
+  - 4: מיון פניות
+  - 5: טופס העברת משמרת
+- **מסלול ריענון:**
+  - 2: עקרונות חשובים
+  - 3: דוגמה ממוקדת
+  - 4: טופס העברת משמרת
+- **סיום:** סיכום וכפתור "הגשת הלומדה".
+- **חזרה ללומדה:** מי שחוזר יכול להמשיך מהפרק שבו עצר או להתחיל מההתחלה.
 
 ## מבנה הקבצים
 ```
-index.html          – העמוד (כל הפרקים)
-css/style.css       – עיצוב, משתנים ב-:root, רספונסיביות, הדפסה
-js/data.js          – כל התוכן (סיפור, מצבים, רשומה, כרטיסי מיון)
-js/utils.js         – פונקציות משותפות: אייקונים, משוב, ולידציה
-js/story.js         – פרק 1: ציר זמן אינטראקטיבי
-js/states.js        – פרק 2: כרטיסים מתהפכים
-js/record.js        – פרק 3: אריחי חמשת הממים
-js/sort.js          – פרק 4: מיון בגרירה (עכבר ומגע) + מקשי 1/2/3
-js/handover.js      – פרק 5: טופס העברת משמרת (ולידציה, בדיקה, הדפסה)
-js/quiz.js          – פרק 6: מבחן מסכם + getFinalScore() לשלב ה-SCORM
-assets/             – לוגו (SVG) ותמונות מוצר (assets/img)
+index.html                 העמוד (כל הפרקים, אייקוני SVG)
+imsmanifest.xml            מניפסט SCORM 1.2
+SCORM_SPEC.md              כל החלטות הדיווח ל-LMS
+css/bootstrap.rtl.min.css  Bootstrap 5.3.3 RTL (עותק מקומי, כדי שהחבילה תעבוד גם בלי רשת)
+css/style.css              העיצוב: משתנים ב-:root, מצב כהה, רספונסיביות
+js/SCORM_API_wrapper.js    עטיפת pipwerks (מתבנית הקורס)
+js/scorm.js                כל התקשורת עם ה-LMS: שם, מסלול, אינטראקציות, ציון, שמירה
+js/data.js                 התוכן: פרקים לפי מסלול, מקרים, שאלות
+js/progress.js             ניווט, נעילת פרקים, התקדמות, סיסמת מצב העורך
+js/hero.js                 מסך הפתיחה, בחירת המסלול וחלון החזרה
+js/story.js                פרק 1: הסרטון
+js/states.js               מצבי הפניות ופס השעות
+js/record.js               חמשת הממים והתרגול
+js/sort.js                 מיון הפניות (גרירה, מגע ומקלדת)
+js/refresh.js              מסלול ריענון: קלפי העקרונות והדוגמה
+js/handover.js             טופס העברת המשמרת (ולידציה, מונה 255 תווים, בדיקה לפני שליחה)
+js/submit.js               הגשת הלומדה
+js/utils.js                פונקציות משותפות (משוב, אייקונים)
+js/editor.js               מצב עורך לצוות
+assets/                    לוגו, דמות נועה, הסרטון ותמונת הפתיחה שלו
 ```
 
-## עמידה בדרישות המטלה
-| דרישה | איפה |
-|---|---|
-| title עם שם האתר והעמוד | `<title>` ב-index.html |
-| header: לוגו, ניווט, פתיח | `header.site-header` |
-| nav עם aria-label | "ניווט ראשי" + "ניווט בתחתית העמוד" |
-| footer | לוגו, קישורים לפרקים, קרדיטים, זכויות |
-| metadata מלאות | description, keywords, author, theme-color, Open Graph |
-| 3+ קטעי תוכן הדרכתי | סיפור (1), מצבי פניות (2), חמשת הממים (3) |
-| 1+ תוכן אינטראקטיבי | ציר זמן, כרטיסים מתהפכים, מיון בגרירה |
-| 2+ סוגי שאלות | חד-ברירה, רב-ברירה, התאמה, פתוחה |
-| 2+ סוגי שדות | radio, checkbox, select, textarea (+ text/time בטופס ההעברה) |
-| משוב במקרי קצה | חסרה תשובה, ולידציה (אורך טקסט מינימלי), נכון, חלקי, שגוי |
-| Bootstrap | Bootstrap 5.3 RTL: navbar, grid, forms |
-| CSS חיצוני עם משתנים | css/style.css |
-| נגישות WCAG 2.1 | דילוג לתוכן, aria-live, aria-pressed, aria-invalid, fieldset/legend, label לכל שדה, חלופת מקלדת לגרירה, צבע+אייקון+טקסט, ניגודיות 4.5:1, prefers-reduced-motion |
+## SCORM בקצרה (הפירוט ב-SCORM_SPEC.md)
+- **Q00_LearningPath:** המסלול שנבחר, הפריט הראשון שמדווח.
+- **שאלות בציון:**
+  - חדשים: 13 שאלות.
+  - ריענון: 5 שאלות.
+  - כל השאלות במשקל שווה, ונספרת רק התשובה הראשונה.
+- **ציון מעבר:** 70 בשני המסלולים.
+- **N1 / N2:** התיאורים הקצרים מהטופס, עד 255 תווים.
+  - הטופס לא מאפשר לשלוח תיאור ארוך מדי.
+  - ירידות שורה מדווחות כ-" / ".
+- **שמירת התקדמות:**
+  - בתוך Moodle: `cmi.suspend_data`.
+  - מחוץ ל-LMS: localStorage.
 
-**הערת נגישות לחוברת:** גרירה אינה נגישה למקלדת ולקוראי מסך. החלופה: עוברים לכרטיס עם Tab ומקישים 1 (דחוף), 2 (פתוח) או 3 (הסתיים). ההנחיה מוצגת מעל התרגיל ומוקראת לקורא המסך.
+## מצב עורך (לצוות בלבד)
+- `index.html#editor`: כל המסכים של מסלול אחד, עם עריכת טקסט לתצוגה מקדימה.
+- `index.html#overview`: מפת כל המסכים.
+- **סיסמה:** "תכנות 3".
+- בתוך Moodle מצב העורך כבוי.
 
-## קרדיטים וזכויות יוצרים
-- Bootstrap 5.3.3 – רישיון MIT – https://getbootstrap.com
-- פונט Rubik – Google Fonts – רישיון SIL Open Font License
-- תמונות (assets/img: hero.jpg, story.jpg, devices.jpg) – נוצרו ב-Google Gemini (Flash), הפרומפטים למטה
-- לוגו ואייקונים – SVG שנוצרו בעזרת Claude (Anthropic)
+## נגישות
+- **בסיס:** דילוג לתוכן, ניווט `nav` עם aria-label, ניגודיות AA (נבדקה ב-Colour Contrast Analyser), משוב בצבע + אייקון + טקסט, ו-prefers-reduced-motion.
+- **מיון הפניות:** גרירה איננה נגישה למקלדת. החלופה היא Tab לכרטיס ואז המקשים 1 (דחוף), 2 (פתוח) או 3 (הסתיים).
+
+## קרדיטים
+- Bootstrap 5.3.3, רישיון MIT: https://getbootstrap.com
+- pipwerks SCORM API Wrapper, Philip Hutchison, רישיון MIT
+- הפונטים Rubik, Heebo ו-Amatic SC (Google Fonts), רישיון SIL OFL
+- לוגו ואייקונים (SVG): נוצרו בעזרת Claude (Anthropic)
+- דמות נועה וסרטון הפתיחה: הצוות
 - "קישורים" הוא לקוח מדומה. השמות והפרטים בדיוניים.
-
-## פרומפטים ב-Gemini (לנספח ה-AI)
-1. **hero.jpg** – "Create an image: premium product photography of a sleek professional call-center headset with microphone, matte black and graphite finish, resting at an angle, deep navy blue (#060b2e) studio background, soft cyan and electric-blue rim light and a subtle glowing blue light streak behind it, cinematic, high-end telecom advertising style like Bezeq or yes Israel, object on the left side, large empty dark space on the right for text, wide 16:9, no people, no text, no logos."
-2. **story.jpg** – "Create another image in exactly the same style, lighting and color palette: premium product photography of a modern white home landline phone with the handset lifted off its base and lying beside it, on a dark glossy surface, deep navy blue (#060b2e) background, soft cyan rim light, a small amber clock glow in the blurred background suggesting evening, moody and slightly tense, object on the left, empty dark space on the right, wide 16:9, no people, no text, no logos."
-3. **devices.jpg** – "Create another image in exactly the same style, lighting and color palette: premium product photography of a sleek matte-black home Wi-Fi fiber router with tiny cyan status lights, a slim TV streaming box and a TV remote arranged together on a dark glossy surface, deep navy blue (#060b2e) background, soft cyan rim light and a subtle glowing blue light streak, high-end telecom advertising style, objects on the left, empty dark space on the right, wide 16:9, no people, no text, no logos."
-
-## ציון ל-LMS (שלב 2)
-`getFinalScore()` ב-js/quiz.js מחזירה ציון 0–100 (20 לכל שאלה נכונה, 10 לחלקית).
