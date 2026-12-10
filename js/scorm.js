@@ -36,6 +36,8 @@ const Scorm = (function () {
   let connected = false;
   let reviewMode = false;
   let finished = false;          // quit was already called
+  let keepOpen = false;          // reloading on purpose: save, but do not close the session
+  const RELOAD_KEY = 'kishurim-scorm-reload';
   let interactionsWritten = false; // never write the interactions twice
 
   /* ---------- Connection ---------- */
@@ -51,6 +53,16 @@ const Scorm = (function () {
       connected = scorm.init() === true;
     } catch (e) {
       connected = false;
+    }
+    // Back from our own reload ("start over"): the session was left open on purpose,
+    // so the LMS answers 101 "already initialized" – keep using that open session.
+    let reloaded = false;
+    try { reloaded = sessionStorage.getItem(RELOAD_KEY) === '1'; sessionStorage.removeItem(RELOAD_KEY); } catch (e) { /* storage blocked */ }
+    if (!connected && reloaded) {
+      try {
+        const api = scorm.API.getHandle();
+        if (api && String(api.LMSGetLastError()) === '101') { scorm.connection.isActive = true; connected = true; }
+      } catch (e) { connected = false; }
     }
     if (connected) reviewMode = scormGet('cmi.core.lesson_mode') === 'review';
     return connected;
@@ -160,6 +172,14 @@ const Scorm = (function () {
       return;
     }
     Object.values(LOCAL_KEYS).forEach((key) => { try { localStorage.removeItem(key); } catch (e) { /* storage blocked */ } });
+  }
+
+  /* Before the page reloads itself inside the LMS (start over): keep the session open.
+     Closing it would end the session – the LMS does not let the same page open it again. */
+  function prepareReload() {
+    if (!connected) return;
+    keepOpen = true;
+    try { sessionStorage.setItem(RELOAD_KEY, '1'); } catch (e) { /* storage blocked */ }
   }
 
   /* Where the learner is now (shown by Moodle, used on resume) */
@@ -415,6 +435,7 @@ const Scorm = (function () {
      and the session time. pipwerks sets cmi.core.exit and saves. */
   function quitScorm() {
     if (!connected || finished) return false;
+    if (keepOpen) { writeSuspendData(); scormSave(); return false; }
     writeSuspendData();
     scormSet('cmi.core.session_time', sessionTime());
     finished = true;
@@ -436,6 +457,7 @@ const Scorm = (function () {
 
   return {
     get connected() { return connected; },
+    prepareReload,
     get reviewMode() { return reviewMode; },
     get submitted() { return getState('submitted', null); },
     get path() { return getState('path', null); },

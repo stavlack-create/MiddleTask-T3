@@ -165,6 +165,7 @@
     pop.querySelector('.rp-back').addEventListener('click', () => show('ask'));
     pop.querySelector('.rp-yes').addEventListener('click', () => {
       Scorm.restart();
+      Scorm.prepareReload();
       history.replaceState(null, '', location.pathname + location.search);
       window.scrollTo(0, 0);
       window.location.reload();
