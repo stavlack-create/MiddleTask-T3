@@ -15,9 +15,9 @@
 
   const SCREENS = [{ id: 'top', label: 'מסך פתיחה' }, ...chaptersFor(Progress.path).map((c, i) => ({ id: c.id, label: `${i + 1}. ${c.label}` })), { id: 'finale', label: 'סיום' }];
   const EDITABLE = [
-    '.hero-title', '.hero-lead', '.bubble p', '.ch-title', '.ch-lead', '.sub-title', '.say-bubble', '.life-head p',
+    '.hero-title', '.hero-lead', '.bubble p', '.ch-title', '.ch-lead', '.say-bubble',
     '.moral-main', '.moral-sub', '.flow-name', '.flow-def', '.today li', '.sheet-title', '.sheet-block legend', '.form-label',
-    '.tip p', '.sim-title', '.sim-role', '.quiz-q legend', '.q-hint', '.match-row label', '.finale-title', '.recap li', '.drill-rec'
+    '.finale-title', '.recap li', '.drill-rec'
   ].join(',');
 
   const bar = document.createElement('div');

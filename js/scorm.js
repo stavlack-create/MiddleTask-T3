@@ -477,8 +477,6 @@ const Scorm = (function () {
     recordNote,
     lockPath,
     restart,
-    computeScore,
-    submit,
-    quit: quitScorm
+    submit
   };
 })();

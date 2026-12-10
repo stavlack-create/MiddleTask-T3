@@ -16,11 +16,6 @@ function stateWord(stateKey) {
 /* True when the learner asked the OS for less motion */
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Promise based pause (used for sequential reveals) */
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, REDUCED_MOTION ? 0 : ms));
-}
-
 /* Escapes learner input before it is placed in innerHTML */
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

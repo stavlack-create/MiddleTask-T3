@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
+  <!-- Page info: language, title and description (also used when the link is shared) -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>מעבירים משמרת ושומרים על הרצף | קישורים – מרכז תפעול</title>
@@ -14,17 +15,19 @@
 
   <!-- Bootstrap 5.3.3 RTL (MIT license) – local copy, so the SCORM package also runs offline -->
   <link rel="stylesheet" href="css/bootstrap.rtl.min.css">
-  <!-- Google Font: Rubik (OFL license) -->
+  <!-- Google Fonts: Rubik (text), Heebo (opening title), Amatic SC (handwritten note) – OFL license -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Heebo:wght@300;900&family=Rubik:wght@400;500;600;700;800;900&display=swap">
+  <!-- Our stylesheet – after Bootstrap, so it can refine it -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="assets/logo-mark.svg" type="image/svg+xml">
+  <!-- Apply the saved dark theme before the page paints (no light flash) -->
   <script>try { if (localStorage.getItem('kishurim-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}</script>
 </head>
 <body>
 
-<!-- Icon sprite + the guide character (Noa, shift lead) -->
+<!-- ===== SVG SPRITE: every icon of the site, drawn once and reused with <use href="#id"> ===== -->
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
@@ -198,8 +201,10 @@
   </symbol>
 </svg>
 
+<!-- Accessibility: keyboard users can jump straight to the content -->
 <a class="skip-link" href="#main">דלגו לתוכן הראשי</a>
 
+<!-- ===== TOP BAR: logo, chapter navigation (filled by progress.js), dark mode, mobile menu ===== -->
 <header class="topbar">
   <a class="topbar-logo" href="#top"><img class="logo-on-light" src="assets/logo-dark.svg" alt="קישורים – מרכז תפעול" width="118" height="32"><img class="logo-on-dark" src="assets/logo.svg" alt="" width="118" height="32"></a>
   <nav class="topbar-nav" aria-label="ניווט בין פרקי הלומדה">
@@ -213,20 +218,24 @@
     </button>
   </div>
 </header>
+<!-- Mobile menu backdrop: a tap outside the menu closes it -->
 <div class="nav-scrim" id="navScrim" aria-hidden="true"></div>
 
-<!-- ===== HERO: Noa greets, the learner picks a path, then answers the call ===== -->
-<section class="hero hero--v3" id="top" aria-labelledby="hero-title">
+<!-- ===== OPENING SCREEN (hero): Noa greets, the learner picks a path, then answers the call ===== -->
+<section class="hero hero--intro" id="top" aria-labelledby="hero-title">
+  <!-- Floating decorative bubbles -->
   <div class="hero-space" aria-hidden="true">
     <span class="hb hb--1"></span><span class="hb hb--2"></span><span class="hb hb--3"></span><span class="hb hb--4"></span><span class="hb hb--5"></span>
     <span class="hb hb--6"></span><span class="hb hb--7"></span><span class="hb hb--8"></span><span class="hb hb--9"></span><span class="hb hb--10"></span>
   </div>
+  <!-- Shown only in LMS review mode (scorm.js) -->
   <p class="lms-notice" id="lmsNotice" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg> <span class="lms-notice-text"></span></p>
   <div class="hero-inner">
     <div class="hero-copy">
       <h1 class="hero-title" id="hero-title"><span class="ht-1">מעבירים משמרת</span><span class="ht-2">ושומרים על הרצף</span></h1>
       <p class="hero-lead">סוף המשמרת הוא לא סוף הטיפול בפניות.</p>
 
+      <!-- Noa asks "Are you new?" – the answer sets the learning path -->
       <div class="hero-noa">
         <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
         <div class="hero-talk">
@@ -244,6 +253,7 @@
       </div>
     </div>
 
+    <!-- The desk phone: rings until the learner presses "answer" -->
     <div class="scene" id="scene">
       <span class="phone-halo" aria-hidden="true"></span>
       <div class="deskphone" id="deskphone">
@@ -265,9 +275,12 @@
   </div>
 </section>
 
+<!-- ===== MAIN: all chapters. progress.js shows only the chapters of the chosen path, one after another.
+     New path:     1 story → 2 states → 3 five M's → 4 sorting → 5 handover sheet → finale
+     Refresh path: 1 story → 2 principles → 3 example → 4 handover sheet → finale ===== -->
 <main id="main">
 
-  <!-- ===== 1 (both paths): story – the case video ===== -->
+  <!-- ===== CHAPTER 1 (both paths) – STORY: the case video, then Noa's sentence ===== -->
   <div class="ch-sep" data-for="story" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-phone-c"/></svg> <span class="ch-sep-label">פרק 1 מתוך 5 · פתיחה</span></span></div>
   <section class="ch ch--story" id="story" aria-labelledby="story-title" hidden>
     <div class="wrap wrap--wide">
@@ -297,7 +310,7 @@
     </div>
   </section>
 
-  <!-- ===== Refresh path, 2: the key principles as three flip cards ===== -->
+  <!-- ===== REFRESH PATH, CHAPTER 2 – PRINCIPLES: three flip cards ===== -->
   <div class="ch-sep" data-for="summary" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-refresh"/></svg> <span class="ch-sep-label">פרק 1 מתוך 3 · עקרונות חשובים</span></span></div>
   <section class="ch" id="summary" aria-labelledby="summary-title" hidden>
     <div class="wrap">
@@ -350,7 +363,7 @@
     </div>
   </section>
 
-  <!-- ===== Refresh path, 3: one focused example (Ronit) ===== -->
+  <!-- ===== REFRESH PATH, CHAPTER 3 – EXAMPLE: Ronit's request on a time line + one question ===== -->
   <div class="ch-sep" data-for="example" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-clock"/></svg> <span class="ch-sep-label">פרק 2 מתוך 3 · דוגמה</span></span></div>
   <section class="ch ch--tint" id="example" aria-labelledby="example-title" hidden>
     <div class="wrap">
@@ -379,7 +392,7 @@
     </div>
   </section>
 
-  <!-- ===== 2: states – flow diagram + time slider ===== -->
+  <!-- ===== NEW PATH, CHAPTER 2 – REQUEST STATES: urgent / open / done + the hours slider ===== -->
   <div class="ch-sep" data-for="states" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-lights"/></svg> <span class="ch-sep-label">פרק 2 מתוך 5 · מצבי הפניות</span></span></div>
   <section class="ch ch--tint" id="states" aria-labelledby="states-title" hidden>
     <div class="wrap">
@@ -412,7 +425,7 @@
     </div>
   </section>
 
-  <!-- ===== 3: five M's – record that builds itself ===== -->
+  <!-- ===== NEW PATH, CHAPTER 3 – THE FIVE M'S: build the record, then "which M is missing?" ===== -->
   <div class="ch-sep" data-for="record" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-doc"/></svg> <span class="ch-sep-label">פרק 3 מתוך 5 · חמשת הממים</span></span></div>
   <section class="ch" id="record" aria-labelledby="record-title" hidden>
     <div class="wrap">
@@ -444,7 +457,7 @@
     </div>
   </section>
 
-  <!-- ===== 4: sorting – colored section, board in center ===== -->
+  <!-- ===== NEW PATH, CHAPTER 4 – SORTING: drag six requests into urgent / open / done ===== -->
   <div class="ch-sep" data-for="practice" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-sort"/></svg> <span class="ch-sep-label">פרק 4 מתוך 5 · מיון פניות</span></span></div>
   <section class="ch ch--deep" id="practice" aria-labelledby="practice-title" hidden>
     <div class="deep-deco" aria-hidden="true"><span></span><span></span></div>
@@ -467,11 +480,12 @@
     </div>
   </section>
 
-  <!-- ===== Handover – the digital sheet (both paths) ===== -->
+  <!-- ===== HANDOVER SHEET (both paths, last chapter): fill the sheet for Avi ===== -->
   <div class="ch-sep" data-for="handover" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-clip"/></svg> <span class="ch-sep-label">פרק 5 מתוך 5 · טופס העברה</span></span></div>
   <section class="ch" id="handover" aria-labelledby="handover-title" hidden>
     <div class="wrap wrap--wide">
       <div class="ho-layout">
+        <!-- Left: Noa and today's requests (the facts the learner hands over) -->
         <aside class="ho-side">
           <span class="ch-icon" aria-hidden="true"><svg><use href="#i3-clip"/></svg></span>
           <h2 class="ch-title" id="handover-title" tabindex="-1">טופס <span>העברת משמרת</span></h2>
@@ -486,6 +500,7 @@
           </ul>
         </aside>
 
+        <!-- Right: the handover form → review step → "sent" confirmation -->
         <div class="ho-main">
           <form class="sheet" id="handoverForm" novalidate aria-labelledby="sheetTitle">
             <div class="sheet-head">
@@ -498,6 +513,7 @@
               <div class="col-sm-4"><label for="hoTime" class="form-label">שעה</label><input type="time" class="form-control" id="hoTime" required></div>
             </div>
 
+            <!-- Urgent request: customer, deadline (text in the new path, a time choice in the refresh path), description -->
             <fieldset class="sheet-block sheet-block--red">
               <legend><span class="dot dot--red" aria-hidden="true"></span> דחוף · לטפל קודם</legend>
               <div class="row g-3">
@@ -522,6 +538,7 @@
               </div>
             </fieldset>
 
+            <!-- Open request: customer, deadline, description -->
             <fieldset class="sheet-block sheet-block--yellow">
               <legend><span class="dot dot--yellow" aria-hidden="true"></span> פתוח</legend>
               <div class="row g-3">
@@ -544,6 +561,7 @@
             </div>
             <p class="send-reason no-print" id="hoSendReason" hidden>אפשר לשלוח אחרי שמקצרים את התיאור.</p>
             <div class="no-print" id="handoverFeedback" aria-live="polite"></div>
+            <!-- Shown after two wrong tries: a full sheet to compare with -->
             <div class="result result--example no-print" id="handoverExample" hidden>
               <h4 class="result-title">כך נראה דף מלא</h4>
               <p><span class="dot dot--red" aria-hidden="true"></span> <b>דחוף:</b> רונית אברהם · עד 15:30 · אין אינטרנט וטלפון, הנתב הופעל מחדש ולא עזר. לשבץ טכנאי לביקור ב-16:00 ולעדכן אותה.</p>
@@ -551,6 +569,7 @@
             </div>
           </form>
 
+          <!-- Review: "This is how Avi will get the sheet" – edit or confirm -->
           <div class="sheet ho-review" id="hoReview" hidden tabindex="-1" aria-labelledby="hoReviewTitle">
             <div class="say-row ho-review-say">
               <span class="say-face"><img class="noa" src="assets/img/noa.jpg" alt="" width="420" height="420"></span>
@@ -563,6 +582,7 @@
             </div>
           </div>
 
+          <!-- Sent: the sheet exactly as Avi received it -->
           <div class="sheet ho-sent" id="hoSent" hidden tabindex="-1">
             <span class="ho-sent-mark" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
             <p class="ho-sent-title">אבי קיבל את הדף</p>
@@ -573,7 +593,7 @@
     </div>
   </section>
 
-  <!-- ===== Finale ===== -->
+  <!-- ===== FINALE: summary, score and the submit button (sends the result to the LMS) ===== -->
   <div class="ch-sep" data-for="finale" aria-hidden="true"><span class="ch-sep-pill"><svg class="ic"><use href="#i-check"/></svg> <span class="ch-sep-label">סיום</span></span></div>
   <section class="finale" id="finale" aria-labelledby="finale-title" hidden>
     <div class="wrap finale-inner">
@@ -599,8 +619,10 @@
   </section>
 </main>
 
+<!-- Short status messages (utils.js) -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- ===== FOOTER: one line, credits on demand, team links to the editor views ===== -->
 <footer class="site-footer">
   <div class="wrap wrap--wide footer-inner">
     <p class="footer-line">© 2026 נוי וסתיו · קבוצה 28 · תכנות 3 · "קישורים" הוא לקוח מדומה</p>
@@ -612,9 +634,11 @@
   </div>
 </footer>
 
-<!-- pipwerks SCORM API Wrapper (MIT) – loaded before the lomda scripts -->
+<!-- ===== SCRIPTS (order matters) =====
+     1. pipwerks SCORM API Wrapper (MIT)   2. scorm.js – the LMS connection
+     3. data.js – content   4. utils.js – shared helpers   5. progress.js – chapters and navigation
+     6. one file per part of the page   7. editor.js – team tools   8. submit.js – final submit -->
 <script src="js/SCORM_API_wrapper.js"></script>
-<!-- LMS connection (SCORM 1.2) – before the lomda scripts -->
 <script src="js/scorm.js"></script>
 <script src="js/data.js"></script>
 <script src="js/utils.js"></script>

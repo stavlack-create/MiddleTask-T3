@@ -206,7 +206,7 @@
 /* ---------- Fade-up on scroll for the main blocks of each section ---------- */
 (function initReveal() {
   if (REDUCED_MOTION || !('IntersectionObserver' in window)) return;
-  const targets = document.querySelectorAll('.ch-head, .flips, .ex-layout, .split-body > .ch-title, .split-body > .ch-lead, .split-media, .flow, .life, .rec-intro, .rec-card, .board, .sim-intro, .app, .ho-side, .sheet, .quiz, .finale-inner');
+  const targets = document.querySelectorAll('.ch-head, .flips, .ex-layout, .flow, .life, .rec-intro, .rec-card, .board, .ho-side, .sheet, .finale-inner');
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
   }, { threshold: 0.12 });

@@ -1,11 +1,10 @@
 /* ==========================================================
    sort.js – Chapter 4: sort the cases into state lanes.
-   Three ways to move a case:
-   1. The state buttons on every case (main way, also on mobile)
-   2. Drag (pointer events = mouse AND touch, from the handle)
-   3. Keyboard: focus a case and press 1 / 2 / 3
-   Mobile (narrow screens): one case at a time, the three lanes in
-   one row right under it – drag the case or tap a lane. The results
+   Ways to move a case:
+   1. Drag (pointer events = mouse AND touch, from the handle)
+   2. Keyboard: focus a case and press 1 / 2 / 3
+   3. Mobile (narrow screens): one case at a time, the three lanes in
+      one row right under it – drag the case or tap a lane. The results
    are a row of cards to swipe through, with dots.
    One attempt: each case is placed once. When all are placed,
    every case shows right/wrong + why, and the chapter completes.
