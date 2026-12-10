@@ -49,20 +49,26 @@ const Scorm = (function () {
       return false;
     }
     scorm.version = '1.2';
-    try {
-      connected = scorm.init() === true;
-    } catch (e) {
-      connected = false;
-    }
-    // Back from our own reload ("start over"): the session was left open on purpose,
-    // so the LMS answers 101 "already initialized" – keep using that open session.
+    // Back from our own reload ("start over"): the session was left open on purpose.
+    // Moodle cannot initialize the same SCO twice in one player window (it throws),
+    // so first check whether the open session still answers, and if so just use it.
     let reloaded = false;
     try { reloaded = sessionStorage.getItem(RELOAD_KEY) === '1'; sessionStorage.removeItem(RELOAD_KEY); } catch (e) { /* storage blocked */ }
-    if (!connected && reloaded) {
+    if (reloaded) {
       try {
         const api = scorm.API.getHandle();
-        if (api && String(api.LMSGetLastError()) === '101') { scorm.connection.isActive = true; connected = true; }
+        if (api) {
+          api.LMSGetValue('cmi.core.lesson_mode');
+          if (String(api.LMSGetLastError()) === '0') { scorm.connection.isActive = true; connected = true; }
+        }
       } catch (e) { connected = false; }
+    }
+    if (!connected) {
+      try {
+        connected = scorm.init() === true;
+      } catch (e) {
+        connected = false;
+      }
     }
     if (connected) reviewMode = scormGet('cmi.core.lesson_mode') === 'review';
     return connected;
